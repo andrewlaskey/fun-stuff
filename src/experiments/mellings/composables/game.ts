@@ -8,7 +8,7 @@ import {
   Events,
 } from "matter-js";
 import { Application as PixiApplication, TickerCallback } from "pixi.js";
-import { draw, group } from "radash";
+import { group } from "radash";
 import { CATEGORIES, COLORS } from "../utils/constants";
 import { Level } from "../entities/Level";
 import { Melling } from "../entities/Melling";
@@ -32,12 +32,16 @@ export interface GameOptions {
   addMellingIntervalMs?: number;
 }
 
-const MELLING_COLORS = [
-  "#F7F7FF", "#3F826D", "#3772FF", "#A9F0D1", "#EAFDCF", "#B1F8F2",
-  "#7EA3CC", "#F7EDF0", "#7FD1B9", "#3C91E6", "#F7CACD", "#9FC2CC", "#A9CEF4",
-  "#F2F5EA", "#9AD2CB", "#F3F3F3", "#437C90", "#E5A4CB", "#20A39E", "#009FFD",
-  "#3E92CC", "#899E8B", "#BEEF9E", "#DB3069",
-];
+// Placeholder identity source - AVATAR_MELLINGS_PLAN.md phase 3 replaces this
+// with a persistent named roster tracked across levels.
+const randomMellingName = (): string => {
+  const length = 4 + Math.floor(Math.random() * 6);
+  let result = "";
+  for (let i = 0; i < length; i++) {
+    result += String.fromCharCode(97 + Math.floor(Math.random() * 26));
+  }
+  return result;
+};
 
 export function useGame(options: GameOptions = {}) {
   let pixiApp: PixiApplication | null = null;
@@ -162,7 +166,7 @@ export function useGame(options: GameOptions = {}) {
     uiState.savedCount = mellings.filter((m) => m.state === "goal").length;
 
     for (const melling of mellings) {
-      melling.render(deltaTime);
+      melling.render();
     }
   };
 
@@ -178,7 +182,7 @@ export function useGame(options: GameOptions = {}) {
           level.startLocation.x,
           level.startLocation.x + level.startWidth
         );
-        const melling = new Melling(x, level.startLocation.y, draw(MELLING_COLORS) ?? "#DB3069");
+        const melling = new Melling(x, level.startLocation.y, randomMellingName());
         mellings.push(melling);
         Composite.add(engine.world, melling.getBodies());
         pixiApp.stage.addChild(melling.view);

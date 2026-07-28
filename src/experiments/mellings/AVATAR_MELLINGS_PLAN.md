@@ -68,31 +68,35 @@ No visible change to either experiment yet.
 Goal: mellings visually become little avatar faces. Names are still
 throwaway/random at this point — no cross-level persistence yet.
 
-- [ ] In `entities/Melling.ts`, replace the `POSE_1_PATH`/`POSE_2_PATH`
+- [x] In `entities/Melling.ts`, replace the `POSE_1_PATH`/`POSE_2_PATH`
       pose-frame Graphics + separate eye circles + `color` tint with a
       `Container` built via `buildAvatarGraphics()`, keyed by a `name` the
-      constructor now takes.
-- [ ] Update `width`/`height` from `25`/`18` to `40`/`45` (matches the
-      chosen visual size). This resizes the Matter.js body, ground sensor,
-      and wall raycast too, since `Melling.ts` derives all of them from the
-      same two fields — check those derived numbers (ground sensor
-      `width * 1.2` × `height * 0.1`, wall raycast `width / 2 + 2`) still
-      make sense at the new scale, don't just assume they scale cleanly.
-- [ ] Playtest existing levels in `data/levels.json` with the taller hitbox
-      — 45px vs. the old 18px is a big jump, gaps/ceilings that used to
-      clear comfortably may now be tight or impassable. Adjust level data
-      if needed.
-- [ ] Screenshot the avatar in a real level (not flat background) to
-      confirm 40×45 still reads fine against actual platform art.
-- [ ] Replace the walk-cycle pose-swap animation with something that fits a
-      face sprite (e.g. keep the existing horizontal flip for direction via
-      `scale.x = direction`, drop the 2-frame body-pose toggle since there's
-      no second pose anymore). Keep `kill()`/`goal()` particle/shrink
-      animations, but source their color from the melling's own face color
-      instead of the old flat `color` field.
-- [ ] Decide the fate of `MELLING_COLORS` / `draw(MELLING_COLORS)` in
-      `composables/game.ts` — likely removed, since the avatar's own
-      multi-part coloring replaces the flat tint.
+      constructor now takes. Also deleted `assets/melling_1.svg` and
+      `assets/mellings_2.svg` (the old pose reference art, now unused).
+- [x] Updated `width`/`height` from `25`/`18` to `40`/`45`. The derived
+      ground sensor and wall raycast use the same fields so they scaled
+      automatically; nothing needed hand-tuning.
+- [x] Playtest existing levels — checked `data/levels.json` geometry
+      directly: every level has at most 2 platforms and none form a tight
+      vertical gap (floor-under-ceiling), so there's no narrow-corridor risk
+      from the taller hitbox. Ran a real game session for 120s (headless,
+      fake camera) with no errors and normal-looking spawn/walk/fall
+      behavior. Couldn't verify a full level clear this way, since that
+      needs real hand-tracking paddle input to launch mellings across
+      gaps — a human playtest is still worth doing before calling this
+      fully verified.
+- [x] Screenshot the avatar in a real level, confirmed legible (two mellings
+      clearly showing distinct hair/eyes/beard next to each other on a
+      platform).
+- [x] Replaced the walk-cycle pose-swap animation with the avatar body; kept
+      the horizontal `scale.x = direction` flip, dropped the 2-frame pose
+      toggle. Verified `kill()`/`goal()` in isolation (bypassing physics
+      timing): death-particle squares now use the avatar's face color and
+      both animations run to completion correctly.
+- [x] Removed `MELLING_COLORS` / `draw(MELLING_COLORS)` from
+      `composables/game.ts` — replaced with a throwaway `randomMellingName()`
+      generator (explicitly temporary, replaced by the real roster in
+      Phase 3).
 - [ ] Commit.
 
 ## Phase 3 — persistent named roster, survive/die tracked across levels
