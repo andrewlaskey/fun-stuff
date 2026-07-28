@@ -34,6 +34,16 @@ const safeActiveIndex = computed(() => {
     return (activeIndex % totalVariants.value);
 });
 
+const svgShapes = import.meta.glob('../avatar_shapes/**/*.svg', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+}) as Record<string, string>;
+
+const getShapeSvg = (type: string, name: string, n: number): string => {
+    return svgShapes[`../avatar_shapes/${type}/${name}_${n}.svg`] ?? '';
+};
+
 const animateVariantsFn = () => {
     if (variants.value) {
         variants.value.forEach((variantEl, i) => {
@@ -75,9 +85,10 @@ watch(() => activeIndex, debounce(animateVariantsFn, DEBOUNCE_MS));
 <template>
     <div class="element" :class="elementType">
         <div class="variant" v-if="renderSingleVariant">
-            <img
+            <div
                 v-if="safeActiveIndex + 1 < numVariants"
-                :src="`./avatar_shapes/${elementType}/${fileName}_${safeActiveIndex + 1}.png`"
+                class="shape"
+                v-html="getShapeSvg(elementType, fileName, safeActiveIndex + 1)"
             />
         </div>
         <ul class="variants" v-else>
@@ -86,8 +97,9 @@ watch(() => activeIndex, debounce(animateVariantsFn, DEBOUNCE_MS));
                 ref="variants"
                 class="variant"
             >
-                <img v-if="n <= numVariants"
-                    :src="`./avatar_shapes/${elementType}/${fileName}_${n}.png`"
+                <div v-if="n <= numVariants"
+                    class="shape"
+                    v-html="getShapeSvg(elementType, fileName, n)"
                 />
             </li>
         </ul>
@@ -114,7 +126,14 @@ watch(() => activeIndex, debounce(animateVariantsFn, DEBOUNCE_MS));
     padding: 0;
 }
 
-.variant img {
+.shape {
     width: 100%;
+}
+
+.shape svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 440 / 490;
 }
 </style>
