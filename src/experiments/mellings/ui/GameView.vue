@@ -2,7 +2,7 @@
 import { onMounted } from "vue";
 import { usePixiApp, useVideoFilters, useVideoSprite } from '../composables/pixi';
 import { useWebcam } from '../composables/webcam';
-import { useHandTracking } from '../composables/bodypose';
+import { useHandTracking } from '../composables/handpose';
 import { useGame } from '../composables/game';
 import { useSettings } from '../composables/settings';
 import levelsData from '../data/levels.json';

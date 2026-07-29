@@ -85,30 +85,35 @@ Goal: paddles are driven by ml5 handPose instead of bodyPose. Gorilla-arm
 problem solved. No orientation/fist gameplay yet — behavior should feel like
 today otherwise (same smoothing, same confidence gating, same paddle code).
 
-- [ ] Rename `composables/bodypose.ts` → `composables/handpose.ts`. Keep the
+- [x] Rename `composables/bodypose.ts` → `composables/handpose.ts`. Keep the
       exported `useHandTracking()` name and its external shape
       (`leftHand`/`rightHand` refs of `Keypoint { x, y, confidence }`,
       `isInitialized`/`isTracking`/`error`, `initialize`/`startTracking`/
       `stopTracking`) so `GameView.vue`, `OptionsView.vue`, and `game.ts`'s
       `Keypoint` type import need only an updated import path, not logic
       changes.
-- [ ] Internally, call `ml5.handPose(...)` / `detectStart` instead of
+- [x] Internally, call `ml5.handPose(...)` / `detectStart` instead of
       `ml5.bodyPose`, and rewrite `updateHandPositions` to consume `Hand[]`
       results: resolve left/right via each hand's `handedness` (accounting
       for the `flipped` option's effect on which physical hand reads as
       which label), gate on the hand's own `confidence`, and use
       `getPalmCenter()` from Phase 1's util for the `x`/`y`.
-- [ ] Drop the bodyPose-specific `modelType: 'MoveNet' | 'BlazePose'` option;
-      keep `flipped` and `confidenceThreshold`. Add `maxHands: 2` if the
-      model needs it stated explicitly (confirm during implementation).
-- [ ] Update the two importers (`GameView.vue`, `OptionsView.vue`) and
+- [x] Drop the bodyPose-specific `modelType: 'MoveNet' | 'BlazePose'` option;
+      keep `flipped` and `confidenceThreshold`. Added `maxHands: 2`
+      explicitly.
+- [x] Update the two importers (`GameView.vue`, `OptionsView.vue`) and
       `game.ts`'s `import { Keypoint } from "./bodypose"` for the new file
       path/name.
 - [ ] Manual browser playtest with a real camera: confirm both paddles
       track hand position smoothly at desk-scale movement (no arm sweeps
       needed), left/right resolve to the correct physical hand, and
       confidence gating feels at least as responsive as bodyPose was.
-- [ ] Commit.
+      **Deferred to end of all phases per user request** — no camera
+      available in this environment; unit tests + typecheck + build pass,
+      but real hand-tracking behavior (especially whether `handedness`
+      already accounts for the mirrored/`flipped` view the way the old
+      wrist-key convention did) is unverified until a live playtest.
+- [x] Commit.
 
 ## Phase 3 (bonus) — fist gesture flips paddle orientation
 

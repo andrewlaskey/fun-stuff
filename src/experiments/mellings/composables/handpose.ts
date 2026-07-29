@@ -1,4 +1,5 @@
 import { ref, onUnmounted, computed } from 'vue';
+import { getPalmCenter } from '../../../utils/handPose';
 
 export interface Point {
   x: number;
@@ -11,7 +12,7 @@ export interface Keypoint extends Point {
 
 export interface HandTrackingOptions {
   flipped?: boolean;
-  modelType?: 'MoveNet' | 'BlazePose';
+  maxHands?: number;
   confidenceThreshold?: number;
 }
 
@@ -29,20 +30,20 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
   const isInitialized = ref(false);
   const isTracking = ref(false);
   const error = ref<string | null>(null);
-  const poses = ref<ml5.PoseResult[]>([]);
-  
+  const poses = ref<ml5.Hand[]>([]);
+
   // Hand positions
   const leftHandPose = ref<Keypoint | null>(null);
   const rightHandPose = ref<Keypoint | null>(null);
-  
+
   // Internal state
-  let bodyPose: ml5.BodyPose | null = null;
+  let handPoseModel: ml5.HandPose | null = null;
   let currentVideo: HTMLVideoElement | null = null;
-  
+
   // Configuration
   const config = {
     flipped: options.flipped ?? true,
-    modelType: options.modelType ?? 'MoveNet',
+    maxHands: options.maxHands ?? 2,
     confidenceThreshold: options.confidenceThreshold ?? 0.25,
   };
 
@@ -81,11 +82,12 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
       }
 
       // Try different initialization approach for better compatibility
-      bodyPose = await new Promise((resolve, reject) => {
+      handPoseModel = await new Promise((resolve, reject) => {
         let resolved = false;
-        
-        const model = ml5.bodyPose(config.modelType, { 
+
+        const model = ml5.handPose({
           flipped: config.flipped,
+          maxHands: config.maxHands,
         }, () => {
           // Model is ready
           if (!resolved) {
@@ -126,13 +128,13 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
   const startTracking = async (video: HTMLVideoElement): Promise<void> => {
     try {
       // Always initialize first if not already done
-      if (!isInitialized.value || !bodyPose) {
+      if (!isInitialized.value || !handPoseModel) {
         await initialize();
       }
 
       // Double check that we have a valid model
-      if (!bodyPose) {
-        throw new Error('Body pose model failed to initialize');
+      if (!handPoseModel) {
+        throw new Error('Hand pose model failed to initialize');
       }
 
       // Ensure video is ready and actually playing
@@ -172,7 +174,7 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
       isTracking.value = true;
       error.value = null;
 
-      bodyPose.detectStart(video, (results: ml5.PoseResult[]) => {
+      handPoseModel.detectStart(video, (results: ml5.Hand[]) => {
         poses.value = results;
         updateHandPositions(results);
       });
@@ -187,8 +189,8 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
 
   // Stop tracking
   const stopTracking = (): void => {
-    if (bodyPose && isTracking.value) {
-      bodyPose.detectStop();
+    if (handPoseModel && isTracking.value) {
+      handPoseModel.detectStop();
       isTracking.value = false;
       currentVideo = null;
       
@@ -199,36 +201,27 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
     }
   };
 
-  // Update hand positions from pose results
-  const updateHandPositions = (results: ml5.PoseResult[]): void => {
-    if (results.length > 0) {
-      const pose = results[0];
-      
-      // Update left hand
-      if (pose.left_wrist && pose.left_wrist.confidence >= config.confidenceThreshold) {
-        leftHandPose.value = {
-          x: pose.left_wrist.x,
-          y: pose.left_wrist.y,
-          confidence: pose.left_wrist.confidence,
-        };
-      } else {
-        leftHandPose.value = null;
-      }
+  // Update hand positions from handPose results. Unlike bodyPose (one pose
+  // per body, with fixed left_wrist/right_wrist keys), handPose returns an
+  // array with one entry per detected hand, each carrying its own
+  // `handedness` and a single whole-hand `confidence` - so left/right is
+  // read off the model's own label rather than a fixed key, and confidence
+  // gating happens per-hand instead of per-keypoint.
+  const updateHandPositions = (results: ml5.Hand[]): void => {
+    const leftHand = results.find((hand) => hand.handedness === 'Left');
+    const rightHand = results.find((hand) => hand.handedness === 'Right');
 
-      // Update right hand
-      if (pose.right_wrist && pose.right_wrist.confidence >= config.confidenceThreshold) {
-        rightHandPose.value = {
-          x: pose.right_wrist.x,
-          y: pose.right_wrist.y,
-          confidence: pose.right_wrist.confidence,
-        };
-      } else {
-        rightHandPose.value = null;
-      }
-    } else {
-      leftHandPose.value = null;
-      rightHandPose.value = null;
-    }
+    leftHandPose.value = toKeypoint(leftHand);
+    rightHandPose.value = toKeypoint(rightHand);
+  };
+
+  const toKeypoint = (hand: ml5.Hand | undefined): Keypoint | null => {
+    if (!hand || hand.confidence < config.confidenceThreshold) return null;
+
+    const palmCenter = getPalmCenter(hand);
+    if (!palmCenter) return null;
+
+    return { x: palmCenter.x, y: palmCenter.y, confidence: hand.confidence };
   };
 
   // Utility functions
@@ -263,14 +256,14 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
 
   // Check if model is ready for detection
   const isModelReady = (): boolean => {
-    return isInitialized.value && bodyPose !== null;
+    return isInitialized.value && handPoseModel !== null;
   };
 
   // Get model status for debugging
   const getModelStatus = () => {
     return {
       isInitialized: isInitialized.value,
-      hasBodyPose: bodyPose !== null,
+      hasHandPose: handPoseModel !== null,
       isTracking: isTracking.value,
       currentVideo: currentVideo !== null,
       error: error.value,

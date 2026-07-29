@@ -3,7 +3,7 @@ import { onMounted, watch } from "vue";
 import { Graphics } from 'pixi.js';
 import { usePixiApp, useVideoFilters, useVideoSprite } from '../composables/pixi';
 import { useWebcam } from '../composables/webcam';
-import { useHandTracking, type Keypoint } from '../composables/bodypose';
+import { useHandTracking, type Keypoint } from '../composables/handpose';
 import { useSettings } from '../composables/settings';
 import { COLORS } from '../utils/constants';
 

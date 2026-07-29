@@ -20,7 +20,7 @@ import {
   applyRosterResults,
   type MellingRosterEntry,
 } from "../data/mellingRoster";
-import { Keypoint } from "./bodypose";
+import { Keypoint } from "./handpose";
 
 export type GameState =
   | "loading"

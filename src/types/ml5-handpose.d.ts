@@ -51,6 +51,7 @@ declare namespace ml5 {
   }
 
   interface HandPose {
+    ready?: Promise<void>;
     detectStart: (
       input: HTMLVideoElement,
       callback: (results: Array<Hand>) => void
