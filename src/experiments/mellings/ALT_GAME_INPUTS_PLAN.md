@@ -90,7 +90,7 @@ and should feel identical to today.
       (41 passing across the suite), and a production build
       (`npm run build`), both pass; live camera behavior is unverified
       until a real playtest.
-- [ ] Commit.
+- [x] Commit. (`8d8b767`)
 
 ## Phase 2 — drag-and-drop input (Easy)
 
