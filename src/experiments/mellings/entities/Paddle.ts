@@ -5,20 +5,7 @@ import { CATEGORIES } from "../utils/constants";
 import { lerp } from "../../../utils/lerp";
 import { drawPlatform } from "../utils/platformGraphics";
 import { PlatformOrientation } from "../types/LevelConfig";
-
-interface Point {
-  x: number;
-  y: number;
-}
-
-// Optional confidence property for keypoints
-interface Keypoint extends Point {
-  confidence: number;
-}
-
-// Consecutive matching frames required before flipping orientation, so a
-// marginal/flickering fist detection doesn't toggle the paddle every frame.
-const FIST_FRAMES_TO_SWITCH = 5;
+import { Point, PaddleInputFrame } from "../types/PaddleInput";
 
 export class Paddle {
   public body: Body;
@@ -29,8 +16,6 @@ export class Paddle {
   private smoothness = 0.2; // Lower = smoother/slower, Higher = more responsive
   private targetPosition: Point = { x: 0, y: 0 };
   private hasTarget = false;
-  private fistFrameCount = 0;
-  private openFrameCount = 0;
 
   constructor(
     public width: number,
@@ -53,13 +38,13 @@ export class Paddle {
     Composite.add(engine.world, [this.body]);
   }
 
-  update(deltaTime: number, pose: Keypoint | undefined, isFist: boolean): void {
-    this.updateOrientation(isFist);
+  update(deltaTime: number, input: PaddleInputFrame): void {
+    this.updateOrientation(input.toggleOrientation);
 
-    if (pose && pose.confidence > 0.1) {
+    if (input.position) {
       this.targetPosition = {
-        x: pose.x,
-        y: pose.y - this.paddleVerticalOffset,
+        x: input.position.x,
+        y: input.position.y - this.paddleVerticalOffset,
       };
       this.hasTarget = true;
     }
@@ -77,26 +62,16 @@ export class Paddle {
     }
   }
 
-  private updateOrientation(isFist: boolean): void {
-    if (isFist) {
-      this.fistFrameCount++;
-      this.openFrameCount = 0;
-    } else {
-      this.openFrameCount++;
-      this.fistFrameCount = 0;
-    }
+  // Debouncing/edge-detection for *why* a toggle fires lives with whichever
+  // input source produced the pulse (e.g. hand tracking's fist debounce in
+  // paddleInput.ts) - by the time it reaches here, toggleOrientation is
+  // already a one-shot "flip now" signal.
+  private updateOrientation(toggleOrientation: boolean): void {
+    if (!toggleOrientation) return;
 
-    const targetOrientation: PlatformOrientation = isFist
-      ? "vertical"
-      : "horizontal";
-    const confirmedFrames = isFist ? this.fistFrameCount : this.openFrameCount;
-
-    if (
-      targetOrientation !== this.orientation &&
-      confirmedFrames >= FIST_FRAMES_TO_SWITCH
-    ) {
-      this.setOrientation(targetOrientation);
-    }
+    const nextOrientation: PlatformOrientation =
+      this.orientation === "horizontal" ? "vertical" : "horizontal";
+    this.setOrientation(nextOrientation);
   }
 
   // Matter rectangle bodies can't be resized directly, but scaling a

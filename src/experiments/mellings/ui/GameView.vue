@@ -3,6 +3,7 @@ import { onMounted } from "vue";
 import { usePixiApp, useVideoFilters, useVideoSprite } from '../composables/pixi';
 import { useWebcam } from '../composables/webcam';
 import { useHandTracking } from '../composables/handpose';
+import { usePaddleInputFromHandTracking } from '../composables/paddleInput';
 import { useGame } from '../composables/game';
 import { useSettings } from '../composables/settings';
 import levelsData from '../data/levels.json';
@@ -28,6 +29,12 @@ const width = 800;
 const height = 600;
 
 const game = useGame({ width, height });
+const { left: leftInput, right: rightInput } = usePaddleInputFromHandTracking(
+  leftHand,
+  rightHand,
+  leftHandIsFist,
+  rightHandIsFist
+);
 
 onMounted(async () => {
   try {
@@ -54,7 +61,7 @@ onMounted(async () => {
     await startTracking(videoElement);
 
     await game.setup(pixiApp, levels);
-    game.start(leftHand, rightHand, leftHandIsFist, rightHandIsFist);
+    game.start(leftInput, rightInput);
   } catch (error) {
     console.error('Setup failed:', error);
   }

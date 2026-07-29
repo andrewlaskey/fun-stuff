@@ -1,4 +1,4 @@
-import { ref, reactive, onUnmounted, Ref } from "vue";
+import { ref, reactive, onUnmounted } from "vue";
 import {
   Bodies,
   Body,
@@ -20,7 +20,7 @@ import {
   applyRosterResults,
   type MellingRosterEntry,
 } from "../data/mellingRoster";
-import { Keypoint } from "./handpose";
+import { PaddleInputSampler } from "../types/PaddleInput";
 
 export type GameState =
   | "loading"
@@ -140,10 +140,8 @@ export function useGame(options: GameOptions = {}) {
   };
 
   const start = (
-    leftHand: Ref<Keypoint | null>,
-    rightHand: Ref<Keypoint | null>,
-    leftHandIsFist: Ref<boolean>,
-    rightHandIsFist: Ref<boolean>
+    leftInput: PaddleInputSampler,
+    rightInput: PaddleInputSampler
   ): void => {
     if (!isInitialized.value || !pixiApp) return;
 
@@ -154,28 +152,20 @@ export function useGame(options: GameOptions = {}) {
     }, 3 * 1000);
 
     tickerCallback = (ticker) => {
-      gameLoop(
-        ticker.deltaMS / 1000,
-        leftHand,
-        rightHand,
-        leftHandIsFist,
-        rightHandIsFist
-      );
+      gameLoop(ticker.deltaMS / 1000, leftInput, rightInput);
     };
     pixiApp.ticker.add(tickerCallback);
   };
 
   const gameLoop = (
     deltaTime: number,
-    leftHand: Ref<Keypoint | null>,
-    rightHand: Ref<Keypoint | null>,
-    leftHandIsFist: Ref<boolean>,
-    rightHandIsFist: Ref<boolean>
+    leftInput: PaddleInputSampler,
+    rightInput: PaddleInputSampler
   ): void => {
     if (state.value !== "playing") return;
 
-    leftPaddle.update(deltaTime, leftHand.value ?? undefined, leftHandIsFist.value);
-    rightPaddle.update(deltaTime, rightHand.value ?? undefined, rightHandIsFist.value);
+    leftPaddle.update(deltaTime, leftInput());
+    rightPaddle.update(deltaTime, rightInput());
 
     for (const melling of mellings) {
       melling.update(engine);
