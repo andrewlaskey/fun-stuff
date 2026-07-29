@@ -1,5 +1,5 @@
 import { ref, onUnmounted, computed } from 'vue';
-import { getPalmCenter } from '../../../utils/handPose';
+import { getPalmCenter, isFist } from '../../../utils/handPose';
 
 export interface Point {
   x: number;
@@ -35,6 +35,8 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
   // Hand positions
   const leftHandPose = ref<Keypoint | null>(null);
   const rightHandPose = ref<Keypoint | null>(null);
+  const leftHandIsFist = ref(false);
+  const rightHandIsFist = ref(false);
 
   // Internal state
   let handPoseModel: ml5.HandPose | null = null;
@@ -197,6 +199,8 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
       // Clear hand positions
       leftHandPose.value = null;
       rightHandPose.value = null;
+      leftHandIsFist.value = false;
+      rightHandIsFist.value = false;
       poses.value = [];
     }
   };
@@ -213,6 +217,9 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
 
     leftHandPose.value = toKeypoint(leftHand);
     rightHandPose.value = toKeypoint(rightHand);
+
+    leftHandIsFist.value = toIsFist(leftHand);
+    rightHandIsFist.value = toIsFist(rightHand);
   };
 
   const toKeypoint = (hand: ml5.Hand | undefined): Keypoint | null => {
@@ -222,6 +229,11 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
     if (!palmCenter) return null;
 
     return { x: palmCenter.x, y: palmCenter.y, confidence: hand.confidence };
+  };
+
+  const toIsFist = (hand: ml5.Hand | undefined): boolean => {
+    if (!hand || hand.confidence < config.confidenceThreshold) return false;
+    return isFist(hand);
   };
 
   // Utility functions
@@ -285,6 +297,8 @@ export function useHandTracking(options: HandTrackingOptions = {}) {
     // Hand positions
     leftHand: leftHandPose,
     rightHand: rightHandPose,
+    leftHandIsFist,
+    rightHandIsFist,
     handPositions,
     hasValidHands,
     

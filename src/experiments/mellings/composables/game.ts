@@ -141,7 +141,9 @@ export function useGame(options: GameOptions = {}) {
 
   const start = (
     leftHand: Ref<Keypoint | null>,
-    rightHand: Ref<Keypoint | null>
+    rightHand: Ref<Keypoint | null>,
+    leftHandIsFist: Ref<boolean>,
+    rightHandIsFist: Ref<boolean>
   ): void => {
     if (!isInitialized.value || !pixiApp) return;
 
@@ -152,7 +154,13 @@ export function useGame(options: GameOptions = {}) {
     }, 3 * 1000);
 
     tickerCallback = (ticker) => {
-      gameLoop(ticker.deltaMS / 1000, leftHand, rightHand);
+      gameLoop(
+        ticker.deltaMS / 1000,
+        leftHand,
+        rightHand,
+        leftHandIsFist,
+        rightHandIsFist
+      );
     };
     pixiApp.ticker.add(tickerCallback);
   };
@@ -160,12 +168,14 @@ export function useGame(options: GameOptions = {}) {
   const gameLoop = (
     deltaTime: number,
     leftHand: Ref<Keypoint | null>,
-    rightHand: Ref<Keypoint | null>
+    rightHand: Ref<Keypoint | null>,
+    leftHandIsFist: Ref<boolean>,
+    rightHandIsFist: Ref<boolean>
   ): void => {
     if (state.value !== "playing") return;
 
-    leftPaddle.update(deltaTime, leftHand.value ?? undefined);
-    rightPaddle.update(deltaTime, rightHand.value ?? undefined);
+    leftPaddle.update(deltaTime, leftHand.value ?? undefined, leftHandIsFist.value);
+    rightPaddle.update(deltaTime, rightHand.value ?? undefined, rightHandIsFist.value);
 
     for (const melling of mellings) {
       melling.update(engine);

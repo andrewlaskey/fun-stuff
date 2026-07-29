@@ -13,7 +13,7 @@ const { pixiContainer, initPixiApp } = usePixiApp();
 const { video, startWebcam } = useWebcam();
 const { createVideoSprite, videoSprite } = useVideoSprite();
 const { presetFilters } = useVideoFilters();
-const { leftHand, rightHand, startTracking } = useHandTracking({
+const { leftHand, rightHand, leftHandIsFist, rightHandIsFist, startTracking } = useHandTracking({
   confidenceThreshold: 0.05,
   flipped: true
 });
@@ -110,8 +110,8 @@ onMounted(async () => {
     </div>
 
     <div class="hand-readout">
-      <p>Left hand: {{ leftHand ? `${leftHand.x.toFixed(0)}, ${leftHand.y.toFixed(0)} (confidence ${leftHand.confidence.toFixed(2)})` : 'not detected' }}</p>
-      <p>Right hand: {{ rightHand ? `${rightHand.x.toFixed(0)}, ${rightHand.y.toFixed(0)} (confidence ${rightHand.confidence.toFixed(2)})` : 'not detected' }}</p>
+      <p>Left hand: {{ leftHand ? `${leftHand.x.toFixed(0)}, ${leftHand.y.toFixed(0)} (confidence ${leftHand.confidence.toFixed(2)}) — ${leftHandIsFist ? 'fist' : 'open'}` : 'not detected' }}</p>
+      <p>Right hand: {{ rightHand ? `${rightHand.x.toFixed(0)}, ${rightHand.y.toFixed(0)} (confidence ${rightHand.confidence.toFixed(2)}) — ${rightHandIsFist ? 'fist' : 'open'}` : 'not detected' }}</p>
     </div>
 
     <div ref="pixiContainer" class="pixi-container"></div>

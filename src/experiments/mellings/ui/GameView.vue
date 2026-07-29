@@ -18,7 +18,7 @@ const { pixiContainer, initPixiApp } = usePixiApp();
 const { video, startWebcam } = useWebcam();
 const { createVideoSprite, videoSprite } = useVideoSprite();
 const { presetFilters } = useVideoFilters();
-const { leftHand, rightHand, startTracking } = useHandTracking({
+const { leftHand, rightHand, leftHandIsFist, rightHandIsFist, startTracking } = useHandTracking({
   confidenceThreshold: 0.05,
   flipped: true
 });
@@ -54,7 +54,7 @@ onMounted(async () => {
     await startTracking(videoElement);
 
     await game.setup(pixiApp, levels);
-    game.start(leftHand, rightHand);
+    game.start(leftHand, rightHand, leftHandIsFist, rightHandIsFist);
   } catch (error) {
     console.error('Setup failed:', error);
   }

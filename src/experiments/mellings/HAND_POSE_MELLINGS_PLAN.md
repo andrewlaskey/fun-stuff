@@ -121,26 +121,39 @@ Goal: forming a fist turns a hand-controlled paddle vertical — a temporary
 wall instead of a ledge — opening up new platforming strategies. Exploratory;
 stop here if it doesn't feel reliable/fun after a real playtest.
 
-- [ ] Give `Paddle` an `orientation: 'horizontal' | 'vertical'` field. Reuse
+- [x] Give `Paddle` an `orientation: 'horizontal' | 'vertical'` field. Reuse
       `drawPlatform()`/`PLATFORM_HEIGHT` from `utils/platformGraphics.ts` for
       its Pixi view instead of the flat rect it draws today, so a vertical
-      paddle looks like the level's own vertical platforms.
-- [ ] On an orientation change, swap the Matter body's footprint in place
-      with `Body.scale(body, heightRatio, widthRatio)` (Matter rectangle
-      bodies can't be resized directly, but scaling a width×height rect by
-      swapped ratios turns it into a height×width rect around the same
-      centroid) rather than recreating the body.
-- [ ] Wire `isFist()` from Phase 1 into `Paddle.update()`/`gameLoop()`: fist
-      → vertical, open hand → horizontal. Add simple hysteresis (require a
-      few consecutive matching frames before switching) so marginal
-      detections don't flicker the orientation.
+      paddle looks like the level's own vertical platforms. (`drawPlatform`
+      gained an optional `thickness` param, defaulting to `PLATFORM_HEIGHT`,
+      so `Platform.ts`/`EditorPlatform.ts`'s existing calls are unaffected
+      and `Paddle` can pass its own configured height instead.)
+- [x] On an orientation change, swap the Matter body's footprint in place
+      with `Body.scale(body, scaleX, scaleY)` (Matter rectangle bodies can't
+      be resized directly, but scaling a width×height rect by swapped
+      ratios turns it into a height×width rect around the same centroid)
+      rather than recreating the body. Verified with a standalone spike
+      (not committed): debounce holds for 4 frames and switches on the 5th,
+      `Body.scale` correctly swaps 200×12 ↔ 12×200, and 20 forced round
+      trips show no floating-point drift in the bounds.
+- [x] Wire `isFist()` from Phase 1 into `Paddle.update()`/`gameLoop()`: fist
+      → vertical, open hand → horizontal. Added a 5-consecutive-frame
+      hysteresis (`FIST_FRAMES_TO_SWITCH`) so marginal detections don't
+      flicker the orientation. `useHandTracking()` now also exposes
+      `leftHandIsFist`/`rightHandIsFist` refs (gated on the same
+      per-hand confidence threshold as position), threaded through
+      `game.ts`'s `start()`/`gameLoop()` into `Paddle.update()`.
+- [x] Add a fist/open-hand readout to `OptionsView.vue`'s calibration screen
+      next to the existing coordinate readout, so players can calibrate the
+      gesture before playing.
 - [ ] Playtest edge cases: flipping orientation while a melling is touching
       the paddle, and whether a fast-moving thin paddle profile can tunnel
       through a melling in one frame.
-- [ ] Add a fist/open-hand readout to `OptionsView.vue`'s calibration screen
-      next to the existing coordinate readout, so players can calibrate the
-      gesture before playing.
 - [ ] Manual playtest: confirm the "temporary wall" mechanic is actually
       usable in time to matter (form a fist before a falling melling passes)
       and doesn't trigger by accident.
-- [ ] Commit.
+      **Deferred to end of all phases per user request**, alongside Phase
+      2's live playtest — both require a real camera/hand, unavailable in
+      this environment. Everything up to that point (typecheck, unit tests,
+      production build, and the standalone Matter.js spike above) passes.
+- [x] Commit.
