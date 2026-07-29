@@ -14,6 +14,12 @@ import { Level } from "../entities/Level";
 import { Melling } from "../entities/Melling";
 import { Paddle } from "../entities/Paddle";
 import { LevelConfig } from "../types/LevelConfig";
+import {
+  createRoster,
+  aliveNames,
+  applyRosterResults,
+  type MellingRosterEntry,
+} from "../data/mellingRoster";
 import { Keypoint } from "./bodypose";
 
 export type GameState =
@@ -31,17 +37,6 @@ export interface GameOptions {
   totalMellings?: number;
   addMellingIntervalMs?: number;
 }
-
-// Placeholder identity source - AVATAR_MELLINGS_PLAN.md phase 3 replaces this
-// with a persistent named roster tracked across levels.
-const randomMellingName = (): string => {
-  const length = 4 + Math.floor(Math.random() * 6);
-  let result = "";
-  for (let i = 0; i < length; i++) {
-    result += String.fromCharCode(97 + Math.floor(Math.random() * 26));
-  }
-  return result;
-};
 
 export function useGame(options: GameOptions = {}) {
   let pixiApp: PixiApplication | null = null;
@@ -74,7 +69,10 @@ export function useGame(options: GameOptions = {}) {
   let leftPaddle: Paddle;
   let rightPaddle: Paddle;
   let currentLevelIndex = 0;
-  let currentAttemptTotal = config.totalMellings;
+  let roster: MellingRosterEntry[] = [];
+  // The names spawned for the level attempt currently in progress - a subset
+  // of the roster's alive names, fixed for the duration of that attempt.
+  let currentAttemptNames: string[] = [];
 
   let spawnTimeoutId: ReturnType<typeof setTimeout> | null = null;
   let spawnIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -83,6 +81,22 @@ export function useGame(options: GameOptions = {}) {
   const currentLevel = () => levels[currentLevelIndex];
 
   const hasNextLevel = (): boolean => currentLevelIndex + 1 < levels.length;
+
+  const resetRoster = (): void => {
+    roster = createRoster(config.totalMellings);
+  };
+
+  const aliveRosterNames = (): string[] => aliveNames(roster);
+
+  // Marks every roster member from the just-finished attempt that didn't
+  // reach the goal as dead, so they're excluded from future attempts.
+  // Survivors are left "alive" untouched - they carry into the next level.
+  const recordAttemptResults = (finishedMellings: Melling[]): void => {
+    const survivorNames = finishedMellings
+      .filter((m) => m.state === "goal")
+      .map((m) => m.name);
+    roster = applyRosterResults(roster, survivorNames);
+  };
 
   onUnmounted(() => {
     if (spawnTimeoutId) clearTimeout(spawnTimeoutId);
@@ -103,9 +117,10 @@ export function useGame(options: GameOptions = {}) {
     levelConfigs = levelData;
     levels = levelData.map((levelConfig) => new Level(levelConfig));
     currentLevelIndex = 0;
-    currentAttemptTotal = config.totalMellings;
+    resetRoster();
+    currentAttemptNames = aliveRosterNames();
     uiState.level = currentLevelIndex;
-    uiState.totalCount = currentAttemptTotal;
+    uiState.totalCount = currentAttemptNames.length;
 
     const paddleWidth = 200;
     const paddleHeight = 12;
@@ -171,22 +186,22 @@ export function useGame(options: GameOptions = {}) {
   };
 
   const spawnMellings = (): void => {
-    let count = 0;
+    let index = 0;
 
     spawnIntervalId = setInterval(() => {
       if (!pixiApp || !spawnIntervalId) return;
 
-      if (count < currentAttemptTotal) {
+      if (index < currentAttemptNames.length) {
         const level = currentLevel();
         const x = Common.random(
           level.startLocation.x,
           level.startLocation.x + level.startWidth
         );
-        const melling = new Melling(x, level.startLocation.y, randomMellingName());
+        const melling = new Melling(x, level.startLocation.y, currentAttemptNames[index]);
         mellings.push(melling);
         Composite.add(engine.world, melling.getBodies());
         pixiApp.stage.addChild(melling.view);
-        count++;
+        index++;
       } else {
         clearInterval(spawnIntervalId);
         spawnIntervalId = null;
@@ -265,7 +280,7 @@ export function useGame(options: GameOptions = {}) {
     // Don't resolve win/lose until every melling for this attempt has
     // spawned - an early batch dying out shouldn't end the round while
     // more are still queued to appear.
-    if (mellings.length < currentAttemptTotal) return;
+    if (mellings.length < currentAttemptNames.length) return;
 
     const mellingStates = group(mellings, (m) => m.state);
 
@@ -285,7 +300,7 @@ export function useGame(options: GameOptions = {}) {
     }
   };
 
-  const startLevelAttempt = (levelIndex: number, total: number): void => {
+  const startLevelAttempt = (levelIndex: number, names: string[]): void => {
     if (!pixiApp) return;
 
     clearSpawning();
@@ -303,7 +318,7 @@ export function useGame(options: GameOptions = {}) {
     }
 
     currentLevelIndex = levelIndex;
-    currentAttemptTotal = total;
+    currentAttemptNames = names;
 
     // Rebuild from the original config rather than reusing the torn-down
     // Level - its Pixi view was just destroy()'d, and Pixi doesn't support
@@ -322,7 +337,7 @@ export function useGame(options: GameOptions = {}) {
     );
 
     uiState.level = currentLevelIndex;
-    uiState.totalCount = currentAttemptTotal;
+    uiState.totalCount = currentAttemptNames.length;
     uiState.spawnedCount = 0;
     uiState.aliveCount = 0;
     uiState.deadCount = 0;
@@ -337,17 +352,20 @@ export function useGame(options: GameOptions = {}) {
 
   const retry = (): void => {
     if (state.value !== "lose") return;
-    startLevelAttempt(currentLevelIndex, currentAttemptTotal);
+    // Nobody reached the goal on a loss, so the roster is left untouched -
+    // retrying replays the same names, not a freshly-culled roster.
+    startLevelAttempt(currentLevelIndex, currentAttemptNames);
   };
 
   const nextLevel = (): void => {
     if (state.value !== "win" || !hasNextLevel()) return;
-    const survivors = mellings.filter((m) => m.state === "goal").length;
-    startLevelAttempt(currentLevelIndex + 1, survivors);
+    recordAttemptResults(mellings);
+    startLevelAttempt(currentLevelIndex + 1, aliveRosterNames());
   };
 
   const restartGame = (): void => {
-    startLevelAttempt(0, config.totalMellings);
+    resetRoster();
+    startLevelAttempt(0, aliveRosterNames());
   };
 
   return {

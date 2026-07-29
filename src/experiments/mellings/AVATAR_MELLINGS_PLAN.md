@@ -97,26 +97,42 @@ throwaway/random at this point — no cross-level persistence yet.
       `composables/game.ts` — replaced with a throwaway `randomMellingName()`
       generator (explicitly temporary, replaced by the real roster in
       Phase 3).
-- [ ] Commit.
+- [x] Commit (`8086706`).
 
 ## Phase 3 — persistent named roster, survive/die tracked across levels
 
 Goal: `nextLevel()` carries forward *which* mellings survived, not just a
 count, so a surviving melling is the literal same face/color next level.
 
-- [ ] Add a roster module (e.g. `data/mellingRoster.ts`) that generates the
-      100 identity names programmatically — `p_one`, `p_two`, ...
-      `p_one-hundred` — via a small number→words helper (no new dependency
-      needed for 1-100).
-- [ ] Add roster state to `composables/game.ts` (or a new
-      `composables/mellingRoster.ts`): each identity's status
-      (`unspawned | alive | dead | goal`), reset on `restartGame()`.
-- [ ] Rework `startLevelAttempt()` to spawn `Melling` instances from the
-      roster's currently-alive identities (their persistent name), instead
-      of spawning N fresh anonymous mellings.
-- [ ] Rework `nextLevel()` to update each surviving/dying identity's status
-      in the roster (instead of just computing a `survivors` count) before
-      calling `startLevelAttempt` for the next level.
+- [x] Added `data/mellingRoster.ts`: `generateRosterNames(count)` spells out
+      1-100 via a small hand-rolled `numberToWords` (no dependency needed for
+      a range this small) — `p_one`, `p_two`, ... `p_one-hundred`.
+- [x] Roster state lives in `composables/game.ts` as planned, but the actual
+      transition logic is pure functions in `mellingRoster.ts`
+      (`createRoster`, `aliveNames`, `applyRosterResults`) that `game.ts`
+      just calls — kept them out of the closure so they're unit-testable
+      without spinning up Pixi/Matter/Vue. Simplified status to `alive | dead`
+      only (dropped `unspawned`/`goal` from the original sketch): `goal` is a
+      transient per-attempt `Melling.state`, not something the roster needs
+      to remember once it's folded into "still alive next level"; and
+      `unspawned` never needed to be distinct from `alive` since nothing
+      reads it before the first spawn.
+- [x] `spawnMellings()` now spawns from `currentAttemptNames` (the roster's
+      alive names, captured once per attempt) instead of a bare counter +
+      random name.
+- [x] `nextLevel()` calls `recordAttemptResults(mellings)` — marks anyone
+      who didn't reach `"goal"` dead in the roster — before starting the next
+      attempt with `aliveRosterNames()`. `retry()` deliberately does *not*
+      touch the roster (a loss means nobody reached goal; retrying replays
+      the same names). `restartGame()` calls `resetRoster()` first.
+- [x] 12 unit tests on the pure roster functions, including a multi-level
+      simulation (createRoster → applyRosterResults twice) proving dead stays
+      dead across attempts, not just excluded from the immediately-following
+      one.
+- [x] Live-verified: ran two independent fresh game sessions and confirmed
+      the first spawned melling is pixel-identical across both (same face,
+      same color) — proof spawning now pulls from the deterministic roster
+      order rather than the old per-spawn random name.
 - [ ] Commit.
 
 ## Phase 4 — verification & polish
