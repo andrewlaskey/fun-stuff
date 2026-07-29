@@ -8,23 +8,17 @@ const PALM_LANDMARKS: ml5.HandLandmarkName[] = [
   'index_finger_mcp',
   'middle_finger_mcp',
   'ring_finger_mcp',
-  'pinky_mcp',
+  'pinky_finger_mcp',
 ];
 
-const FINGERTIP_LANDMARKS: ml5.HandLandmarkName[] = [
-  'thumb_tip',
-  'index_finger_tip',
-  'middle_finger_tip',
-  'ring_finger_tip',
-  'pinky_tip',
-];
-
-const KNUCKLE_LANDMARKS: ml5.HandLandmarkName[] = [
-  'thumb_mcp',
-  'index_finger_mcp',
-  'middle_finger_mcp',
-  'ring_finger_mcp',
-  'pinky_mcp',
+// Thumb is excluded - its tip-to-wrist distance doesn't shrink the same way
+// on a curl as the other four fingers do, since it folds across the palm
+// rather than down toward the wrist.
+const CURL_FINGERS: { tip: ml5.HandLandmarkName; pip: ml5.HandLandmarkName }[] = [
+  { tip: 'index_finger_tip', pip: 'index_finger_pip' },
+  { tip: 'middle_finger_tip', pip: 'middle_finger_pip' },
+  { tip: 'ring_finger_tip', pip: 'ring_finger_pip' },
+  { tip: 'pinky_finger_tip', pip: 'pinky_finger_pip' },
 ];
 
 export function getKeypoint(
@@ -61,35 +55,28 @@ export function getPalmCenter(hand: ml5.Hand): Point | null {
   return averagePoint(points);
 }
 
-// A fist is detected by comparing how far fingertips sit from the palm
-// center against how far the knuckles sit from it. A curled fingertip ends
-// up close to the palm (comparable to or nearer than its own knuckle);
-// distances are compared as a ratio, not absolute pixels, so it stays valid
-// regardless of hand size or distance from the camera.
-export function isFist(hand: ml5.Hand, curlRatioThreshold = 0.6): boolean {
-  const palmCenter = getPalmCenter(hand);
-  if (!palmCenter) return false;
+// A finger counts as curled if its tip sits closer to the wrist than its own
+// PIP joint does - a folded finger doubles back toward the wrist, while an
+// extended one reaches further away from it. This is a per-finger relative
+// comparison (no absolute-distance threshold to tune), so it holds up
+// regardless of hand size or distance from the camera. A fist is called once
+// enough of the four fingers are curled, tolerating one finger's detection
+// being noisy.
+export function isFist(hand: ml5.Hand, minCurledFingers = 3): boolean {
+  const wrist = getKeypoint(hand, 'wrist');
+  if (!wrist) return false;
 
-  const tipDistances: number[] = [];
-  const knuckleDistances: number[] = [];
+  let curledCount = 0;
 
-  for (let i = 0; i < FINGERTIP_LANDMARKS.length; i++) {
-    const tip = getKeypoint(hand, FINGERTIP_LANDMARKS[i]);
-    const knuckle = getKeypoint(hand, KNUCKLE_LANDMARKS[i]);
-    if (!tip || !knuckle) continue;
+  for (const { tip, pip } of CURL_FINGERS) {
+    const tipPoint = getKeypoint(hand, tip);
+    const pipPoint = getKeypoint(hand, pip);
+    if (!tipPoint || !pipPoint) continue;
 
-    tipDistances.push(distance(tip, palmCenter));
-    knuckleDistances.push(distance(knuckle, palmCenter));
+    if (distance(tipPoint, wrist) < distance(pipPoint, wrist)) {
+      curledCount++;
+    }
   }
 
-  if (tipDistances.length === 0) return false;
-
-  const avgTipDistance =
-    tipDistances.reduce((a, b) => a + b, 0) / tipDistances.length;
-  const avgKnuckleDistance =
-    knuckleDistances.reduce((a, b) => a + b, 0) / knuckleDistances.length;
-
-  if (avgKnuckleDistance === 0) return false;
-
-  return avgTipDistance / avgKnuckleDistance < curlRatioThreshold;
+  return curledCount >= minCurledFingers;
 }

@@ -13,6 +13,40 @@ should leave the app in a working state. Phase 3 is an explicit bonus/stretch
 goal — if fist detection turns out unreliable at desk scale/lighting, it's
 fine to stop after Phase 2 and park Phase 3.
 
+## Post-playtest fix: real landmark names + a more robust fist check
+
+Live playtest after Phase 3 confirmed left/right resolution and the
+gorilla-arm fix both work well, but fist detection didn't. Root-caused by
+downloading the actual CDN bundle (`https://unpkg.com/ml5@1/dist/ml5.js`) and
+grepping it directly, since the docs site wouldn't render for automated
+fetching and the tutorials referenced in this doc's original research section
+never confirmed the full 21-name list:
+
+- **The pinky landmarks are `pinky_finger_mcp/pip/dip/tip`** — every other
+  finger follows an `X_finger_Y` pattern, but pinky was assumed to drop the
+  `_finger_` infix (`pinky_mcp`, etc.) by analogy with bodyPose's older
+  `left_wrist`-style naming. It doesn't; the real bundle's name table
+  confirms `_finger_` is used consistently across all five fingers except
+  the thumb. Fixed in `ml5-handpose.d.ts` and `handPose.ts`.
+- **`isFist()` was rewritten** from a single global ratio (average fingertip-
+  to-palm distance vs. average knuckle-to-palm distance, threshold 0.6 - a
+  magic constant never validated against a real hand) to a per-finger check:
+  a finger counts as curled if its tip sits closer to the wrist than its own
+  PIP joint does. `isFist` returns true once at least 3 of the 4 non-thumb
+  fingers are curled. This has no absolute-distance threshold to tune and
+  tolerates one noisy finger reading, so it should generalize better than
+  the ratio approach even though it's equally untested live.
+- Confirmed via the bundle grep: `hand.confidence` genuinely exists (ml5
+  renames the model's internal `score` field to `confidence` before handing
+  results to user code) - that part of the original research held up.
+- **Not fixed, flagged for awareness only**: `ml5.handPose()`'s `flipped`
+  option (passed in `handpose.ts`'s `initialize()`) doesn't appear to be a
+  real option for the mediapipe-runtime handPose at all - the bundle shows
+  it uses `selfieMode`/`flipHorizontal` instead, set per `detectStart` call,
+  not per-constructor. Since left/right already resolves correctly in
+  practice, this was left alone rather than risk regressing something
+  confirmed working without being able to test the change live.
+
 ## Findings from research before planning
 
 Checked the current implementation (`composables/bodypose.ts`) and ml5.js's

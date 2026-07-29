@@ -18,10 +18,10 @@ declare namespace ml5 {
     | 'ring_finger_pip'
     | 'ring_finger_dip'
     | 'ring_finger_tip'
-    | 'pinky_mcp'
-    | 'pinky_pip'
-    | 'pinky_dip'
-    | 'pinky_tip';
+    | 'pinky_finger_mcp'
+    | 'pinky_finger_pip'
+    | 'pinky_finger_dip'
+    | 'pinky_finger_tip';
 
   interface HandKeypoint {
     x: number;
