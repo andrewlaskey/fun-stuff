@@ -1,10 +1,60 @@
 [
   {
-    "id": "level-1",
-    "name": "Level 1",
+    "id": "32cb14f1-86c8-453b-b998-1cb65cbf3c56",
+    "name": "From bin over the wall",
+    "startPosition": {
+      "x": 71.79296875,
+      "y": 368.6484375
+    },
     "goalPosition": {
-      "x": 500,
-      "y": 360
+      "x": 697.25,
+      "y": 440.24609375
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 119.3125,
+          "y": 481.0234375
+        },
+        "width": 240,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 231.50390625,
+          "y": 435.44921875
+        },
+        "width": 100,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 406.94140625,
+          "y": 427.1953125
+        },
+        "width": 350,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 690.81640625,
+          "y": 477.515625
+        },
+        "width": 220,
+        "orientation": "horizontal",
+        "isDynamic": false
+      }
+    ]
+  },
+  {
+    "id": "level-1",
+    "name": "Starting up and down",
+    "goalPosition": {
+      "x": 747.91796875,
+      "y": 337.25390625
     },
     "startPosition": {
       "x": 40,
@@ -13,19 +63,38 @@
     "platforms": [
       {
         "position": {
-          "x": 40,
-          "y": 180
+          "x": 111.3125,
+          "y": 371.09765625
         },
         "width": 230,
-        "isDynamic": false,
-        "orientation": "horizontal"
+        "isDynamic": true,
+        "orientation": "horizontal",
+        "moveDelta": {
+          "x": 0,
+          "y": -100
+        },
+        "moveSpeed": 2
       },
       {
         "position": {
-          "x": 286.18359375,
-          "y": 278.3515625
+          "x": 411.08203125,
+          "y": 374.53515625
         },
         "width": 100,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 0,
+          "y": -100
+        },
+        "moveSpeed": 2
+      },
+      {
+        "position": {
+          "x": 700.14453125,
+          "y": 373.5703125
+        },
+        "width": 200,
         "orientation": "horizontal",
         "isDynamic": false
       }
@@ -33,20 +102,20 @@
   },
   {
     "id": "level-2",
-    "name": "Level 2",
+    "name": "Big divide",
     "goalPosition": {
-      "x": 500,
-      "y": 359.76953125
+      "x": 768.62109375,
+      "y": 526.1171875
     },
     "startPosition": {
-      "x": 40,
-      "y": 100
+      "x": 38.1328125,
+      "y": 19.8984375
     },
     "platforms": [
       {
         "position": {
-          "x": 40,
-          "y": 180
+          "x": 78.7578125,
+          "y": 154.56640625
         },
         "width": 230,
         "isDynamic": false,
@@ -54,8 +123,8 @@
       },
       {
         "position": {
-          "x": 300,
-          "y": 270
+          "x": 383.796875,
+          "y": 134.1640625
         },
         "width": 270,
         "orientation": "vertical",
@@ -65,19 +134,56 @@
           "y": -150
         },
         "moveSpeed": 3
+      },
+      {
+        "position": {
+          "x": 383.4609375,
+          "y": 444.06640625
+        },
+        "width": 350,
+        "orientation": "vertical",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 0,
+          "y": 150
+        },
+        "moveSpeed": 3
+      },
+      {
+        "position": {
+          "x": 701.18359375,
+          "y": 563.75
+        },
+        "width": 200,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 383.90625,
+          "y": 274.67578125
+        },
+        "width": 160,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 0,
+          "y": 150
+        },
+        "moveSpeed": 3
       }
     ]
   },
   {
     "id": "70ceecbe-5f88-4662-8a94-b4813f4b9243",
-    "name": "Level 3",
+    "name": "Starting bin",
     "startPosition": {
-      "x": 62.3359375,
-      "y": 465.51953125
+      "x": 361.734375,
+      "y": 418.47265625
     },
     "goalPosition": {
-      "x": 679.22265625,
-      "y": 93.125
+      "x": 398.78515625,
+      "y": 75.01171875
     },
     "platforms": [
       {
@@ -93,12 +199,48 @@
           "x": 200,
           "y": 0
         }
+      },
+      {
+        "position": {
+          "x": 388.9453125,
+          "y": 549.0078125
+        },
+        "width": 400,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 581.91796875,
+          "y": 506.20703125
+        },
+        "width": 100,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 196.375,
+          "y": 505.96484375
+        },
+        "width": 100,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 404.0078125,
+          "y": 113.7890625
+        },
+        "width": 200,
+        "orientation": "horizontal",
+        "isDynamic": false
       }
     ]
   },
   {
     "id": "719db035-dd44-411f-a580-2e177c25e772",
-    "name": "Level 5",
+    "name": "Opening square",
     "startPosition": {
       "x": 369.1953125,
       "y": 49.421875
@@ -125,14 +267,42 @@
       {
         "position": {
           "x": 241,
-          "y": 316.3515625
+          "y": 316.12109375
         },
         "width": 300,
         "orientation": "vertical",
         "isDynamic": true,
         "moveDelta": {
           "x": 0,
-          "y": 200
+          "y": 125
+        },
+        "moveSpeed": 3
+      },
+      {
+        "position": {
+          "x": 396.015625,
+          "y": 458.74609375
+        },
+        "width": 300,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 0,
+          "y": 125
+        },
+        "moveSpeed": 3
+      },
+      {
+        "position": {
+          "x": 551.23046875,
+          "y": 316.37109375
+        },
+        "width": 300,
+        "orientation": "vertical",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 200,
+          "y": 0
         },
         "moveSpeed": 3
       }
@@ -140,22 +310,22 @@
   },
   {
     "id": "cfd6953c-51cb-4ca1-90f5-e1efd33f6e5a",
-    "name": "Level 4",
+    "name": "Bin and drop",
     "startPosition": {
       "x": 39.9921875,
       "y": 215.83984375
     },
     "goalPosition": {
-      "x": 743.3984375,
-      "y": 275.24609375
+      "x": 769.84765625,
+      "y": 447.296875
     },
     "platforms": [
       {
         "position": {
-          "x": 701.2734375,
-          "y": 311.140625
+          "x": 652.94921875,
+          "y": 484.4140625
         },
-        "width": 200,
+        "width": 300,
         "orientation": "horizontal",
         "isDynamic": false
       },
@@ -166,13 +336,22 @@
         },
         "width": 225,
         "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 218.5703125,
+          "y": 263.4140625
+        },
+        "width": 100,
+        "orientation": "vertical",
         "isDynamic": false
       }
     ]
   },
   {
     "id": "f61f5a52-2957-4ea4-bb86-e3c91ef50ca0",
-    "name": "Level 4 (Copy)",
+    "name": "Bin and moving wall",
     "startPosition": {
       "x": 39.9921875,
       "y": 215.83984375
@@ -197,6 +376,659 @@
           "y": 309.25
         },
         "width": 225,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 229.4453125,
+          "y": 266.6015625
+        },
+        "width": 100,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 418.390625,
+          "y": 151.3203125
+        },
+        "width": 250,
+        "orientation": "vertical",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 0,
+          "y": 300
+        },
+        "moveSpeed": 3,
+        "moveEase": "linear"
+      }
+    ]
+  },
+  {
+    "id": "60b34351-549b-447f-b914-038364b69e95",
+    "name": "Two gates",
+    "startPosition": {
+      "x": 39.9921875,
+      "y": 215.83984375
+    },
+    "goalPosition": {
+      "x": 754.515625,
+      "y": 92.10546875
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 761.6015625,
+          "y": 129.83984375
+        },
+        "width": 200,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 89.1328125,
+          "y": 497.59375
+        },
+        "width": 225,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 194.10546875,
+          "y": 444.26953125
+        },
+        "width": 100,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 349.515625,
+          "y": 386.1796875
+        },
+        "width": 250,
+        "orientation": "vertical",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 0,
+          "y": 300
+        },
+        "moveSpeed": 3,
+        "moveEase": "linear"
+      },
+      {
+        "position": {
+          "x": 511.703125,
+          "y": 458.0390625
+        },
+        "width": 300,
+        "orientation": "vertical",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 0,
+          "y": -360
+        },
+        "moveSpeed": 2
+      },
+      {
+        "position": {
+          "x": 737.9765625,
+          "y": 543.72265625
+        },
+        "width": 200,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 645.12109375,
+          "y": 495.76953125
+        },
+        "width": 100,
+        "orientation": "vertical",
+        "isDynamic": false
+      }
+    ]
+  },
+  {
+    "id": "d1f25c11-c2a3-4802-8c78-a099248e02b0",
+    "name": "Levels",
+    "startPosition": {
+      "x": 37.48828125,
+      "y": 477.75390625
+    },
+    "goalPosition": {
+      "x": 54.81640625,
+      "y": 107
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 199.4765625,
+          "y": 549.28125
+        },
+        "width": 400,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 651.19921875,
+          "y": 424.390625
+        },
+        "width": 300,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 186.44140625,
+          "y": 424.390625
+        },
+        "width": 400,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 501.60546875,
+          "y": 285.6953125
+        },
+        "width": 600,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 149.53125,
+          "y": 143.26953125
+        },
+        "width": 300,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 599.06640625,
+          "y": 142.94921875
+        },
+        "width": 400,
+        "orientation": "horizontal",
+        "isDynamic": false
+      }
+    ]
+  },
+  {
+    "id": "9c853fbb-6cbf-4523-baf6-2156ed18c8bd",
+    "name": "Moving levels",
+    "startPosition": {
+      "x": 37.48828125,
+      "y": 477.75390625
+    },
+    "goalPosition": {
+      "x": 54.81640625,
+      "y": 107
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 199.4765625,
+          "y": 549.28125
+        },
+        "width": 400,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 651.19921875,
+          "y": 424.390625
+        },
+        "width": 300,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 100,
+          "y": 0
+        },
+        "moveSpeed": 4
+      },
+      {
+        "position": {
+          "x": 141.0234375,
+          "y": 423.73046875
+        },
+        "width": 500,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 100,
+          "y": 0
+        },
+        "moveSpeed": 4
+      },
+      {
+        "position": {
+          "x": 501.60546875,
+          "y": 285.6953125
+        },
+        "width": 600,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 100,
+          "y": 0
+        },
+        "moveSpeed": 2
+      },
+      {
+        "position": {
+          "x": 149.53125,
+          "y": 143.0390625
+        },
+        "width": 300,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": -200,
+          "y": 0
+        },
+        "moveSpeed": 3
+      },
+      {
+        "position": {
+          "x": 710.06640625,
+          "y": 143.5703125
+        },
+        "width": 600,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": -200,
+          "y": 0
+        },
+        "moveSpeed": 3
+      }
+    ]
+  },
+  {
+    "id": "72e2b27b-1d8d-48a2-801c-f0d3346a9336",
+    "name": "Buckets",
+    "startPosition": {
+      "x": 133.98828125,
+      "y": 400.59375
+    },
+    "goalPosition": {
+      "x": 658.19921875,
+      "y": 404.5234375
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 173.87890625,
+          "y": 508.265625
+        },
+        "width": 300,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 315.8671875,
+          "y": 365.7890625
+        },
+        "width": 300,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 31.6796875,
+          "y": 361.328125
+        },
+        "width": 300,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 653.76953125,
+          "y": 507.77734375
+        },
+        "width": 200,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 561.14453125,
+          "y": 410.484375
+        },
+        "width": 200,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 746.51171875,
+          "y": 412.84375
+        },
+        "width": 200,
+        "orientation": "vertical",
+        "isDynamic": false
+      }
+    ]
+  },
+  {
+    "id": "7d531040-6ad7-4cb7-a177-d48f5da1fff9",
+    "name": "Pyramid",
+    "startPosition": {
+      "x": 363.0078125,
+      "y": 503.14453125
+    },
+    "goalPosition": {
+      "x": 405.08203125,
+      "y": 56.83203125
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 393.4453125,
+          "y": 570.640625
+        },
+        "width": 600,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 392.48828125,
+          "y": 386.65625
+        },
+        "width": 400,
+        "orientation": "horizontal",
+        "isDynamic": false,
+        "moveDelta": {
+          "x": 100,
+          "y": 0
+        }
+      },
+      {
+        "position": {
+          "x": 398.87109375,
+          "y": 238.44921875
+        },
+        "width": 200,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 404.53515625,
+          "y": 94.875
+        },
+        "width": 100,
+        "orientation": "horizontal",
+        "isDynamic": false
+      }
+    ]
+  },
+  {
+    "id": "f16dbad3-f13d-4842-8267-614fa59890b7",
+    "name": "Ladder",
+    "startPosition": {
+      "x": 363.0078125,
+      "y": 503.14453125
+    },
+    "goalPosition": {
+      "x": 403.1484375,
+      "y": 29.296875
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 393.4453125,
+          "y": 570.640625
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 394.25,
+          "y": 424.62109375
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false,
+        "moveDelta": {
+          "x": 100,
+          "y": 0
+        }
+      },
+      {
+        "position": {
+          "x": 395.796875,
+          "y": 286.203125
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 399.44140625,
+          "y": 184.625
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 565.25,
+          "y": 550.66796875
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 220.65625,
+          "y": 546.9453125
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 396.37109375,
+          "y": 66.34765625
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 566.12109375,
+          "y": 401.51953125
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 221.05078125,
+          "y": 391.62109375
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 226.41796875,
+          "y": 161.9140625
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 571.07421875,
+          "y": 158.8203125
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      }
+    ]
+  },
+  {
+    "id": "2ade9cab-7f17-4788-87e7-9c2223ccd592",
+    "name": "Ladder no rails",
+    "startPosition": {
+      "x": 363.0078125,
+      "y": 503.14453125
+    },
+    "goalPosition": {
+      "x": 403.1484375,
+      "y": 29.296875
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 393.4453125,
+          "y": 570.640625
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 394.25,
+          "y": 424.62109375
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false,
+        "moveDelta": {
+          "x": 100,
+          "y": 0
+        }
+      },
+      {
+        "position": {
+          "x": 395.796875,
+          "y": 286.203125
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 399.44140625,
+          "y": 184.625
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 565.25,
+          "y": 550.66796875
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 220.65625,
+          "y": 546.9453125
+        },
+        "width": 50,
+        "orientation": "vertical",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 396.37109375,
+          "y": 66.34765625
+        },
+        "width": 360,
+        "orientation": "horizontal",
+        "isDynamic": false
+      }
+    ]
+  },
+  {
+    "id": "b6a3f0a8-3248-4e34-bef4-e6ea8146e751",
+    "name": "Moving Pyramid",
+    "startPosition": {
+      "x": 363.0078125,
+      "y": 503.14453125
+    },
+    "goalPosition": {
+      "x": 405.08203125,
+      "y": 56.83203125
+    },
+    "platforms": [
+      {
+        "position": {
+          "x": 393.4453125,
+          "y": 570.640625
+        },
+        "width": 600,
+        "orientation": "horizontal",
+        "isDynamic": false
+      },
+      {
+        "position": {
+          "x": 295.53125,
+          "y": 388.1875
+        },
+        "width": 400,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": 200,
+          "y": 0
+        },
+        "moveSpeed": 2
+      },
+      {
+        "position": {
+          "x": 604.796875,
+          "y": 246.3515625
+        },
+        "width": 200,
+        "orientation": "horizontal",
+        "isDynamic": true,
+        "moveDelta": {
+          "x": -400,
+          "y": 0
+        },
+        "moveSpeed": 6
+      },
+      {
+        "position": {
+          "x": 404.53515625,
+          "y": 94.875
+        },
+        "width": 100,
         "orientation": "horizontal",
         "isDynamic": false
       }
