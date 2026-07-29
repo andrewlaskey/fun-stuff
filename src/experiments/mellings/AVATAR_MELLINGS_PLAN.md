@@ -133,17 +133,41 @@ count, so a surviving melling is the literal same face/color next level.
       the first spawned melling is pixel-identical across both (same face,
       same color) — proof spawning now pulls from the deterministic roster
       order rather than the old per-spawn random name.
-- [ ] Commit.
+- [x] Commit (`304f161`). User did manual playtesting on top of this and
+      confirmed they like the results.
 
 ## Phase 4 — verification & polish
 
-- [ ] Playwright run through spawn → play → win → next level, confirming a
-      specific named melling (e.g. `p_seventeen`) shows the identical face
-      before and after surviving a level transition, and is absent from the
-      next level if it died.
-- [ ] Check frame rate with a full 100-melling level (each avatar is ~6
-      `Graphics#svg()` calls at spawn) — if spawning is janky, consider
-      building each identity's `Container` once and reusing/cloning rather
-      than re-parsing SVG per attempt.
-- [ ] Sanity-check `Scoreboard.vue`'s counts still make sense against
-      roster-driven spawning.
+- [x] Built a throwaway integration harness (`_spike3/`, not committed) that
+      mounts `useGame()` directly against two trivially-winnable custom
+      levels (a flat platform, goal placed along a melling's default
+      rightward walk - no paddle input needed) instead of the real
+      `levels.json`, so a level could be won deterministically without
+      simulating hand-tracking. Result: all 5 spawned survived level 1
+      (`savedCount: 5`), and a debug hook confirmed level 2 spawned the
+      *exact same* `["p_one","p_two","p_three","p_four","p_five"]` in the
+      same order - real collision → `Melling.state = "goal"` →
+      `recordAttemptResults` → next spawn is proven to round-trip correctly,
+      not just at the unit-test level. Didn't engineer a partial-survival
+      integration scenario (all 5 mellings behave identically under pure
+      physics with no paddle input, so there's no natural way to split
+      outcomes without hand-tuning level geometry purely for the test) -
+      partial survival is covered thoroughly by the phase 3 unit tests
+      instead, which exercise the exact same `applyRosterResults` function
+      production code calls.
+- [x] Frame rate / spawn cost: timed constructing 100 `Melling` instances
+      (each doing ~6 `Graphics#svg()` parses) in a tight loop - ~0.24-0.3ms
+      per instance, ~25-30ms total for all 100. Spawning is paced one every
+      `addMellingIntervalMs` (500ms default), so this cost is nowhere close
+      to being visible; no caching/pooling needed.
+- [x] `Scoreboard.vue` counts sanity-checked via the integration harness's
+      `uiState` inspection above: `totalCount` correctly tracked the
+      shrinking roster (stayed at 5, not reset to a fixed 100) across the
+      level transition, and `spawnedCount`/`savedCount`/`aliveCount` all
+      moved as expected. No `Scoreboard.vue` changes needed.
+- [ ] Still open: a real human playtest exercising an actual mixed
+      win/lose outcome (some mellings die, some survive, via real paddle
+      play) remains the most natural end-to-end validation of the taller
+      hitbox and partial-roster-death path together. The user has done some
+      manual testing already and is happy with it; no code changes are
+      expected to come out of this, just confirmation.
