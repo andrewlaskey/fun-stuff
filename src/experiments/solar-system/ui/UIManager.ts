@@ -215,7 +215,7 @@ export class UIManager {
         text += `Selected: ${selectedBody.name} (${selectedIndex + 1}/${totalBodies})`;
       } else {
         text = "Use WASD to move, Hold Shift to sprint, Mouse drag to look<br>";
-        text += "R: Cycle planets | F: Lock camera | P: Pause | Tab: Walk Mode<br>";
+        text += "R: Cycle planets | F: Lock camera | P: Pause | Tab: Walk Mode | H: Hide UI<br>";
         text += "Flying: Space/C: Up/Down | Q/E: Roll | X: Level out<br>";
         text += `Selected: ${selectedBody.name} (${selectedIndex + 1}/${totalBodies})`;
       }

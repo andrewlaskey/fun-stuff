@@ -116,6 +116,7 @@ Each celestial body has:
 | Tab | Toggle walk mode on selected body |
 | F | Lock / unlock the camera on a body |
 | R | Cycle through celestial bodies (cycles the lock target when locked in walk mode) |
+| H | Hide / show the UI panels |
 | Dropdown | Switch between systems |
 
 ## Technical Implementation
