@@ -27,6 +27,7 @@ export class MobileControls {
   private cycleCallbacks: ActionCallback[] = [];
   private walkModeCallbacks: ActionCallback[] = [];
   private pauseCallbacks: ActionCallback[] = [];
+  private trackCallbacks: ActionCallback[] = [];
   private menuToggleCallbacks: ActionCallback[] = [];
 
   constructor() {
@@ -240,6 +241,14 @@ export class MobileControls {
     });
     container.appendChild(walkBtn);
 
+    // Camera lock toggle button
+    const trackBtn = this.createActionButton("track-mobile-btn", "🎯", "Lock");
+    trackBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      this.trackCallbacks.forEach((cb) => cb());
+    });
+    container.appendChild(trackBtn);
+
     // Pause button
     const pauseBtn = this.createActionButton("pause-mobile-btn", "⏸", "Pause");
     pauseBtn.addEventListener("touchstart", (e) => {
@@ -391,7 +400,7 @@ export class MobileControls {
           max-width: 60% !important;
         }
         #body-info {
-          bottom: 200px !important;
+          bottom: 300px !important;
           max-width: 50% !important;
         }
       }
@@ -443,6 +452,19 @@ export class MobileControls {
 
   public onPauseToggle(callback: ActionCallback): void {
     this.pauseCallbacks.push(callback);
+  }
+
+  public onTrackToggle(callback: ActionCallback): void {
+    this.trackCallbacks.push(callback);
+  }
+
+  public updateTrackButton(isTracking: boolean): void {
+    const trackBtn = document.getElementById("track-mobile-btn");
+    if (trackBtn) {
+      trackBtn.style.borderColor = isTracking ? "#ff9600" : "#666";
+      const label = trackBtn.lastElementChild;
+      if (label) label.textContent = isTracking ? "Unlock" : "Lock";
+    }
   }
 
   public onMenuToggle(callback: ActionCallback): void {

@@ -31,6 +31,11 @@ export class Simulation {
   private systems: Record<string, SystemConfig>;
   private currentSystemKey: string = "";
 
+  // Index of the body the camera is locked onto (null = free look). Kept apart
+  // from the picker's selection, which decides which body you walk on.
+  private trackedIndex: number | null = null;
+  private trackedBelowHorizon: boolean = false;
+
   // Delta time tracking
   private lastTime: number = 0;
   private deltaTime: number = 0;
@@ -63,12 +68,10 @@ export class Simulation {
     this.inputManager.onKeyDown((key) => {
       switch (key) {
         case "r":
-          this.bodyPicker.cycleSelection();
-          this.updateInfoDisplay();
-          // If in walking mode, move player to the newly selected body
-          if (this.playerController.getIsWalkingMode()) {
-            this.updateWalkingModeBody();
-          }
+          this.cycleBody();
+          break;
+        case "f":
+          this.toggleTracking();
           break;
         case "p":
           this.uiManager.togglePause();
@@ -90,6 +93,10 @@ export class Simulation {
     // Body picker selection
     this.bodyPicker.onSelection((body, index) => {
       this.uiManager.showBodyInfo(body, true);
+      // While locked on, picking another body moves the lock to it
+      if (this.trackedIndex !== null && !this.isStandingOn(index)) {
+        this.setTrackedIndex(index);
+      }
       this.updateInfoDisplay();
     });
 
@@ -112,11 +119,8 @@ export class Simulation {
 
     // Scale controls
     this.uiManager.onSizeScaleChange((scale) => {
+      // Walking mode reads the body's radius every frame, so it adapts by itself
       this.celestialSystem.setSizeScale(scale);
-      // Update walking mode if active
-      if (this.playerController.getIsWalkingMode()) {
-        this.updateWalkingModeBody();
-      }
     });
 
     this.uiManager.onDistanceScaleChange((scale) => {
@@ -130,6 +134,71 @@ export class Simulation {
     this.uiManager.onFOVChange((fov) => {
       this.renderer.setFOV(fov);
     });
+
+    this.uiManager.onTrackToggle(() => this.toggleTracking());
+  }
+
+  private cycleBody(): void {
+    const isWalking = this.playerController.getIsWalkingMode();
+
+    // Locked on while walking: look at the next body instead of moving to it
+    if (isWalking && this.trackedIndex !== null) {
+      this.setTrackedIndex(this.nextTrackableIndex(this.trackedIndex + 1));
+      return;
+    }
+
+    this.bodyPicker.cycleSelection();
+    this.updateInfoDisplay();
+    // If in walking mode, move player to the newly selected body
+    if (isWalking) {
+      this.updateWalkingModeBody();
+    }
+  }
+
+  private toggleTracking(): void {
+    if (this.trackedIndex !== null) {
+      this.setTrackedIndex(null);
+      return;
+    }
+
+    // Prefer the selected body. If we're standing on it, fall back to the first
+    // body in the system, which is its star (or central planet).
+    const selectedIndex = this.bodyPicker.getSelectedIndex();
+    this.setTrackedIndex(
+      this.isStandingOn(selectedIndex)
+        ? this.nextTrackableIndex(0)
+        : selectedIndex
+    );
+  }
+
+  private setTrackedIndex(index: number | null): void {
+    const target = index === null ? null : this.celestialSystem.getBodyByIndex(index);
+
+    this.trackedIndex = target ? index : null;
+    this.trackedBelowHorizon = false;
+    this.playerController.setLookTarget(target?.mesh ?? null);
+
+    this.uiManager.updateTrackButton(target?.body.name ?? null);
+    this.mobileControls.updateTrackButton(target !== null);
+    this.updateInfoDisplay();
+  }
+
+  private isStandingOn(index: number): boolean {
+    const standingOn = this.playerController.getCurrentBody();
+    return (
+      standingOn !== null &&
+      this.celestialSystem.getBodyByIndex(index)?.body === standingOn
+    );
+  }
+
+  /** First body at or after `start` (wrapping) that we aren't standing on. */
+  private nextTrackableIndex(start: number): number | null {
+    const count = this.celestialSystem.getHoverableBodies().length;
+    for (let i = 0; i < count; i++) {
+      const index = (start + i) % count;
+      if (!this.isStandingOn(index)) return index;
+    }
+    return null;
   }
 
   public loadSystem(systemKey: string): void {
@@ -137,6 +206,9 @@ export class Simulation {
     if (!config) return;
 
     this.currentSystemKey = systemKey;
+
+    // The tracked mesh is about to be disposed
+    this.setTrackedIndex(null);
 
     // Exit walking mode if active
     if (this.playerController.getIsWalkingMode()) {
@@ -184,7 +256,15 @@ export class Simulation {
     const selectedBody = bodies[selectedIndex];
 
     if (selectedBody) {
-      this.uiManager.updateInfoDisplay(selectedBody, selectedIndex, bodies.length);
+      const tracked = this.trackedIndex === null ? null : bodies[this.trackedIndex];
+      this.uiManager.updateInfoDisplay(
+        selectedBody,
+        selectedIndex,
+        bodies.length,
+        tracked
+          ? { name: tracked.name, belowHorizon: this.trackedBelowHorizon }
+          : null
+      );
     }
   }
 
@@ -206,6 +286,11 @@ export class Simulation {
         this.renderer.setNearPlane(0.1); // Default for space flying
       }
 
+      // Can't look at the body we just landed on
+      if (this.trackedIndex !== null && this.isStandingOn(this.trackedIndex)) {
+        this.setTrackedIndex(null);
+      }
+
       this.updateInfoDisplay();
     }
   }
@@ -223,11 +308,11 @@ export class Simulation {
   private setupMobileControls(): void {
     // Wire mobile action buttons
     this.mobileControls.onCycleBody(() => {
-      this.bodyPicker.cycleSelection();
-      this.updateInfoDisplay();
-      if (this.playerController.getIsWalkingMode()) {
-        this.updateWalkingModeBody();
-      }
+      this.cycleBody();
+    });
+
+    this.mobileControls.onTrackToggle(() => {
+      this.toggleTracking();
     });
 
     this.mobileControls.onWalkModeToggle(() => {
@@ -338,9 +423,6 @@ export class Simulation {
           outputScale = 2.0 + ((displayValue - 1.0) / 1.0) * 1.0;
         }
         this.celestialSystem.setSizeScale(outputScale);
-        if (this.playerController.getIsWalkingMode()) {
-          this.updateWalkingModeBody();
-        }
         if (mobileSizeDisplay) {
           mobileSizeDisplay.textContent = `Size: ${displayValue.toFixed(1)}x`;
         }
@@ -396,13 +478,19 @@ export class Simulation {
     // Clamp delta time to prevent huge jumps (e.g., when tab is inactive)
     this.deltaTime = Math.min(this.deltaTime, 0.1);
 
+    // Move the bodies first, so the camera follows where they are this frame
+    const timeScale = this.uiManager.getEffectiveTimeScale();
+    this.celestialSystem.update(timeScale);
+
     // Update player with delta time
     // Mobile controls directly update InputManager.movement state
     this.playerController.update(this.deltaTime);
 
-    // Update celestial system
-    const timeScale = this.uiManager.getEffectiveTimeScale();
-    this.celestialSystem.update(timeScale);
+    const belowHorizon = this.playerController.isLookTargetBelowHorizon();
+    if (belowHorizon !== this.trackedBelowHorizon) {
+      this.trackedBelowHorizon = belowHorizon;
+      this.updateInfoDisplay();
+    }
 
     // Render
     this.renderer.render();

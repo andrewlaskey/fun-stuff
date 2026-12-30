@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import { InputManager } from "./InputManager";
 import type { CelestialBody } from "../systems/solar-system";
+import { approachAngle } from "../../../utils/angles";
 
 export class PlayerController {
   private camera: THREE.PerspectiveCamera;
@@ -47,6 +48,10 @@ export class PlayerController {
   // Track body rotation to sync player with spinning planet
   private lastBodyRotationY: number = 0;
 
+  // When set, the camera keeps turning to face this object and ignores look input
+  private lookTarget: THREE.Object3D | null = null;
+  private lookTargetBelowHorizon: boolean = false;
+
   constructor(camera: THREE.PerspectiveCamera, inputManager: InputManager) {
     this.camera = camera;
     this.inputManager = inputManager;
@@ -58,13 +63,15 @@ export class PlayerController {
     if (this.isWalkingMode) {
       this.updateWalkingPosition(deltaTime);
     } else {
-      this.updateMovement();
+      this.updateMovement(deltaTime);
     }
   }
 
   private updateLook(): void {
+    const canLook = this.lookTarget === null;
+
     // Handle mouse input
-    if (this.inputManager.mouse.isDown) {
+    if (canLook && this.inputManager.mouse.isDown) {
       this.yaw -= this.inputManager.mouse.movementX * this.lookSpeed;
 
       // Flip y-axis in walking mode for more natural FPS controls
@@ -79,7 +86,7 @@ export class PlayerController {
     }
 
     // Handle touch input (same logic as mouse)
-    if (this.inputManager.touch.isActive) {
+    if (canLook && this.inputManager.touch.isActive) {
       this.yaw -= this.inputManager.touch.movementX * this.lookSpeed;
 
       // Flip y-axis in walking mode for more natural FPS controls
@@ -100,7 +107,9 @@ export class PlayerController {
     this.inputManager.touch.movementY = 0;
   }
 
-  private updateMovement(): void {
+  private updateMovement(deltaTime: number): void {
+    this.trackLookTargetInFlight(deltaTime);
+
     const direction = new THREE.Vector3();
     direction.x = Math.sin(this.yaw) * Math.cos(this.pitch);
     direction.y = Math.sin(this.pitch);
@@ -139,6 +148,65 @@ export class PlayerController {
     this.pitch = Math.asin(direction.y);
   }
 
+  /** Lock the camera onto an object, or pass null to return to free look. */
+  public setLookTarget(target: THREE.Object3D | null): void {
+    this.lookTarget = target;
+    this.lookTargetBelowHorizon = false;
+  }
+
+  /** True while walking if the planet underfoot is hiding the look target. */
+  public isLookTargetBelowHorizon(): boolean {
+    return this.lookTargetBelowHorizon;
+  }
+
+  private getDirectionToLookTarget(): THREE.Vector3 | null {
+    if (!this.lookTarget) return null;
+    const direction = this.lookTarget.position.clone().sub(this.camera.position);
+    // No meaningful direction when flying through the target's center
+    return direction.lengthSq() > 0.000001 ? direction.normalize() : null;
+  }
+
+  // Tracking steers yaw/pitch rather than the camera itself, so movement stays
+  // relative to the view and releasing the lock doesn't make the view jump.
+  private trackLookTargetInFlight(deltaTime: number): void {
+    const direction = this.getDirectionToLookTarget();
+    if (!direction) return;
+
+    const targetYaw = Math.atan2(direction.x, direction.z);
+    const targetPitch = Math.asin(THREE.MathUtils.clamp(direction.y, -1, 1));
+    this.yaw = approachAngle(this.yaw, targetYaw, deltaTime);
+    this.pitch = approachAngle(this.pitch, targetPitch, deltaTime);
+  }
+
+  private trackLookTargetOnSurface(
+    deltaTime: number,
+    normal: THREE.Vector3,
+    tangentForward: THREE.Vector3
+  ): void {
+    const direction = this.getDirectionToLookTarget();
+    if (!direction) return;
+
+    // Positive yaw turns forward toward (normal x forward)
+    const tangentLeft = new THREE.Vector3().crossVectors(normal, tangentForward);
+    const targetYaw = Math.atan2(
+      direction.dot(tangentLeft),
+      direction.dot(tangentForward)
+    );
+    const elevation = Math.asin(
+      THREE.MathUtils.clamp(direction.dot(normal), -1, 1)
+    );
+
+    // From above the surface the visible horizon sits below eye level. Stop there
+    // so a target that has set is awaited at the horizon, not through the ground.
+    const horizon = -Math.acos(1 / (1 + this.surfaceHeight));
+    this.lookTargetBelowHorizon = elevation < horizon;
+
+    // Positive pitch looks down in walking mode
+    const targetPitch = -Math.max(elevation, horizon);
+    this.yaw = approachAngle(this.yaw, targetYaw, deltaTime);
+    this.pitch = approachAngle(this.pitch, targetPitch, deltaTime);
+  }
+
   public setPosition(position: THREE.Vector3): void {
     this.camera.position.copy(position);
   }
@@ -165,6 +233,7 @@ export class PlayerController {
 
   public exitWalkingMode(): void {
     this.isWalkingMode = false;
+    this.lookTargetBelowHorizon = false;
     this.currentBodyMesh = null;
     this.currentBodyData = null;
 
@@ -350,6 +419,8 @@ export class PlayerController {
 
     // Get right vector for current position
     const currentTangentRight = new THREE.Vector3().crossVectors(currentTangentForward, currentNormal).normalize();
+
+    this.trackLookTargetOnSurface(deltaTime, currentNormal, currentTangentForward);
 
     // Apply yaw rotation (rotate around surface normal)
     const lookDir = currentTangentForward.clone();

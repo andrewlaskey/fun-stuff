@@ -99,6 +99,25 @@
       border-color: #999;
       background-color: rgba(50, 50, 50, 0.7);
     }
+    #track-button {
+      background-color: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 1px solid #666;
+      padding: 5px 10px;
+      margin-top: 10px;
+      border-radius: 3px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: monospace;
+      width: 100%;
+    }
+    #track-button:hover {
+      border-color: #999;
+      background-color: rgba(50, 50, 50, 0.7);
+    }
+    #track-button.active {
+      border-color: #ff9600;
+    }
     #speed-display {
       color: #ffffff;
       font-family: monospace;
@@ -155,7 +174,7 @@
   <div id="ui">
     <div id="info">
       Use WASD to move, Hold Shift to sprint, Mouse drag to look<br>
-      Tab: Toggle camera lock | R: Cycle planets | P: Pause
+      R: Cycle planets | F: Lock camera | P: Pause | Tab: Walk Mode
     </div>
     <div id="system-selector">
       <select id="system-dropdown">
@@ -186,6 +205,7 @@
         <span id="fov-display">FOV: 75°</span>
         <input type="range" id="fov-slider" min="30" max="120" step="1" value="75">
       </div>
+      <button id="track-button">🎯 Lock camera</button>
     </div>
     <div id="body-info">
       <div id="body-name"></div>

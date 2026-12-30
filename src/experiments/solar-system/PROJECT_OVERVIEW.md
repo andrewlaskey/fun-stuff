@@ -20,7 +20,8 @@ An interactive 3D visualization tool for exploring various planetary and stellar
 - **First-person controls**: WASD movement with mouse look
 - **Vertical movement**: Space (up) / Shift (down)
 - **Pointer lock**: Click canvas to enable mouse-look controls
-- **Camera locking**: Tab to lock camera to selected celestial body, R to cycle through bodies
+- **Walk mode**: Tab to stand on the selected celestial body, R to cycle through bodies
+- **Camera lock**: F to keep the camera facing a body, in flight or while walking. While locked, click a body (or press R) to switch targets
 
 ### Multiple System Views
 The application includes four distinct celestial systems:
@@ -108,8 +109,9 @@ Each celestial body has:
 | Space | Move up |
 | Shift | Move down |
 | Mouse | Look around (requires pointer lock) |
-| Tab | Toggle camera lock to selected body |
-| R | Cycle through celestial bodies |
+| Tab | Toggle walk mode on selected body |
+| F | Lock / unlock the camera on a body |
+| R | Cycle through celestial bodies (cycles the lock target when locked in walk mode) |
 | Dropdown | Switch between systems |
 
 ## Technical Implementation

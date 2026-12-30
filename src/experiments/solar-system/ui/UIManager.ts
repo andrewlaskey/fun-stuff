@@ -17,6 +17,7 @@ type SystemChangeCallback = (systemKey: string) => void;
 type SizeScaleCallback = (scale: number) => void;
 type DistanceScaleCallback = (scale: number) => void;
 type FOVChangeCallback = (fov: number) => void;
+type TrackToggleCallback = () => void;
 
 export class UIManager {
   private infoDiv: HTMLElement | null;
@@ -33,6 +34,7 @@ export class UIManager {
   private distanceScaleDisplay: HTMLSpanElement | null;
   private fovSlider: HTMLInputElement | null;
   private fovDisplay: HTMLSpanElement | null;
+  private trackButton: HTMLButtonElement | null;
   private uiContainer: HTMLElement | null;
   
   private showUI: boolean = true;
@@ -50,6 +52,7 @@ export class UIManager {
   private sizeScaleCallbacks: SizeScaleCallback[] = [];
   private distanceScaleCallbacks: DistanceScaleCallback[] = [];
   private fovChangeCallbacks: FOVChangeCallback[] = [];
+  private trackToggleCallbacks: TrackToggleCallback[] = [];
 
   constructor() {
     this.infoDiv = document.getElementById("info");
@@ -66,12 +69,17 @@ export class UIManager {
     this.distanceScaleDisplay = document.getElementById("distance-scale-display") as HTMLSpanElement;
     this.fovSlider = document.getElementById("fov-slider") as HTMLInputElement;
     this.fovDisplay = document.getElementById("fov-display") as HTMLSpanElement;
+    this.trackButton = document.getElementById("track-button") as HTMLButtonElement;
     this.uiContainer= document.getElementById("ui")
 
     this.setupTimeControls();
     this.setupSystemDropdown();
     this.setupScaleControls();
     this.setupFOVControl();
+
+    this.trackButton?.addEventListener("click", () => {
+      this.trackToggleCallbacks.forEach((cb) => cb());
+    });
   }
 
   private setupTimeControls(): void {
@@ -193,7 +201,8 @@ export class UIManager {
   public updateInfoDisplay(
     selectedBody: CelestialBody,
     selectedIndex: number,
-    totalBodies: number
+    totalBodies: number,
+    tracked: { name: string; belowHorizon: boolean } | null = null
   ): void {
     if (this.infoDiv) {
       const isMobile = window.innerWidth <= 768 || ('ontouchstart' in window);
@@ -204,8 +213,12 @@ export class UIManager {
         text += `Selected: ${selectedBody.name} (${selectedIndex + 1}/${totalBodies})`;
       } else {
         text = "Use WASD to move, Hold Shift to sprint, Mouse drag to look<br>";
-        text += "R: Cycle planets | P: Pause | Tab: Walk Mode<br>";
+        text += "R: Cycle planets | F: Lock camera | P: Pause | Tab: Walk Mode<br>";
         text += `Selected: ${selectedBody.name} (${selectedIndex + 1}/${totalBodies})`;
+      }
+      if (tracked) {
+        text += `<br>🎯 Camera locked: ${tracked.name}`;
+        if (tracked.belowHorizon) text += " (below horizon)";
       }
       this.infoDiv.innerHTML = text;
     }
@@ -323,6 +336,19 @@ export class UIManager {
 
   public onFOVChange(callback: FOVChangeCallback): void {
     this.fovChangeCallbacks.push(callback);
+  }
+
+  public onTrackToggle(callback: TrackToggleCallback): void {
+    this.trackToggleCallbacks.push(callback);
+  }
+
+  public updateTrackButton(trackedName: string | null): void {
+    if (this.trackButton) {
+      this.trackButton.textContent = trackedName
+        ? `🎯 Unlock ${trackedName}`
+        : "🎯 Lock camera";
+      this.trackButton.classList.toggle("active", trackedName !== null);
+    }
   }
 
   public getFOV(): number {
