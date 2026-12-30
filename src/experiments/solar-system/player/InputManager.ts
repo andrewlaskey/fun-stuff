@@ -14,6 +14,10 @@ export interface MovementState {
   backward: boolean;
   left: boolean;
   right: boolean;
+  up: boolean;
+  down: boolean;
+  rollLeft: boolean;
+  rollRight: boolean;
   sprint: boolean;
 }
 
@@ -52,6 +56,10 @@ export class InputManager {
       backward: false,
       left: false,
       right: false,
+      up: false,
+      down: false,
+      rollLeft: false,
+      rollRight: false,
       sprint: false,
     };
 
@@ -77,6 +85,10 @@ export class InputManager {
 
   private setupKeyboardListeners(): void {
     document.addEventListener("keydown", (e) => {
+      // Leave browser shortcuts alone. macOS also never sends keyup for a key
+      // released while Cmd is held, which would leave that movement stuck on.
+      if (e.metaKey || e.ctrlKey) return;
+
       switch (e.key.toLowerCase()) {
         case "w":
           this.movement.forward = true;
@@ -89,6 +101,19 @@ export class InputManager {
           break;
         case "d":
           this.movement.right = true;
+          break;
+        case " ":
+          this.movement.up = true;
+          this.preventSpaceActivation(e);
+          break;
+        case "c":
+          this.movement.down = true;
+          break;
+        case "q":
+          this.movement.rollLeft = true;
+          break;
+        case "e":
+          this.movement.rollRight = true;
           break;
         case "shift":
           this.movement.sprint = true;
@@ -116,11 +141,32 @@ export class InputManager {
         case "d":
           this.movement.right = false;
           break;
+        case " ":
+          this.movement.up = false;
+          this.preventSpaceActivation(e);
+          break;
+        case "c":
+          this.movement.down = false;
+          break;
+        case "q":
+          this.movement.rollLeft = false;
+          break;
+        case "e":
+          this.movement.rollRight = false;
+          break;
         case "shift":
           this.movement.sprint = false;
           break;
       }
     });
+  }
+
+  // A button keeps focus after being clicked, so flying up with Space would press
+  // it again. Enter still activates focused buttons.
+  private preventSpaceActivation(e: KeyboardEvent): void {
+    if (!(e.target instanceof HTMLSelectElement)) {
+      e.preventDefault();
+    }
   }
 
   private setupMouseListeners(): void {
@@ -265,7 +311,9 @@ export class InputManager {
       this.movement.forward ||
       this.movement.backward ||
       this.movement.left ||
-      this.movement.right
+      this.movement.right ||
+      this.movement.up ||
+      this.movement.down
     );
   }
 

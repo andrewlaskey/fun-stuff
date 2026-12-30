@@ -36,6 +36,10 @@ export class MobileControls {
       backward: false,
       left: false,
       right: false,
+      up: false,
+      down: false,
+      rollLeft: false,
+      rollRight: false,
       sprint: false,
     };
 
@@ -91,6 +95,11 @@ export class MobileControls {
       { id: "down", label: "▼", top: "100px", left: "50px", movement: "backward" },
       { id: "left", label: "◀", top: "50px", left: "0", movement: "left" },
       { id: "right", label: "▶", top: "50px", left: "100px", movement: "right" },
+      // Flight-only controls in the corners
+      { id: "roll-left", label: "↺", top: "0", left: "0", movement: "rollLeft" },
+      { id: "roll-right", label: "↻", top: "0", left: "100px", movement: "rollRight" },
+      { id: "ascend", label: "⤒", top: "100px", left: "0", movement: "up" },
+      { id: "descend", label: "⤓", top: "100px", left: "100px", movement: "down" },
     ];
 
     directions.forEach(({ id, label, top, left, movement }) => {

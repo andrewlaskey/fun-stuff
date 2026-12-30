@@ -18,7 +18,8 @@ An interactive 3D visualization tool for exploring various planetary and stellar
 
 ### Interactive 3D Navigation
 - **First-person controls**: WASD movement with mouse look
-- **Vertical movement**: Space (up) / Shift (down)
+- **Vertical movement**: Space (up) / C (down), along the camera's own vertical axis (flight only)
+- **Roll**: Q / E to roll, X to level out (flight only)
 - **Pointer lock**: Click canvas to enable mouse-look controls
 - **Walk mode**: Tab to stand on the selected celestial body, R to cycle through bodies
 - **Camera lock**: F to keep the camera facing a body, in flight or while walking. While locked, click a body (or press R) to switch targets
@@ -106,8 +107,11 @@ Each celestial body has:
 | S | Move backward |
 | A | Move left |
 | D | Move right |
-| Space | Move up |
-| Shift | Move down |
+| Space | Move up, relative to the camera (flight) |
+| C | Move down, relative to the camera (flight) |
+| Q / E | Roll left / right (flight) |
+| X | Level out the roll (flight) |
+| Shift | Sprint |
 | Mouse | Look around (requires pointer lock) |
 | Tab | Toggle walk mode on selected body |
 | F | Lock / unlock the camera on a body |

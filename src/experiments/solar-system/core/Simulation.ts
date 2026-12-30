@@ -73,6 +73,9 @@ export class Simulation {
         case "f":
           this.toggleTracking();
           break;
+        case "x":
+          this.playerController.levelRoll();
+          break;
         case "p":
           this.uiManager.togglePause();
           break;

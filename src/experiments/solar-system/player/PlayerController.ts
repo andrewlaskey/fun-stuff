@@ -12,7 +12,7 @@
 import * as THREE from "three";
 import { InputManager } from "./InputManager";
 import type { CelestialBody } from "../systems/solar-system";
-import { approachAngle } from "../../../utils/angles";
+import { approachAngle, shortestAngleDelta } from "../../../utils/angles";
 
 export class PlayerController {
   private camera: THREE.PerspectiveCamera;
@@ -21,11 +21,14 @@ export class PlayerController {
   // Flight mode camera orientation
   private yaw: number = 0;
   private pitch: number = 0;
+  private roll: number = 0; // Positive rolls right (clockwise)
+  private isLevelingRoll: boolean = false;
 
   // Movement parameters
   private moveSpeed: number = 0.5;
   private sprintMultiplier: number = 3;
   private lookSpeed: number = 0.002;
+  private rollSpeed: number = 1.2; // Radians per second
 
   // Walking mode state
   private isWalkingMode: boolean = false;
@@ -68,36 +71,12 @@ export class PlayerController {
   }
 
   private updateLook(): void {
-    const canLook = this.lookTarget === null;
+    const { mouse, touch } = this.inputManager;
 
-    // Handle mouse input
-    if (canLook && this.inputManager.mouse.isDown) {
-      this.yaw -= this.inputManager.mouse.movementX * this.lookSpeed;
-
-      // Flip y-axis in walking mode for more natural FPS controls
-      if (this.isWalkingMode) {
-        this.pitch += this.inputManager.mouse.movementY * this.lookSpeed;
-      } else {
-        this.pitch -= this.inputManager.mouse.movementY * this.lookSpeed;
-      }
-
-      // Limit pitch to prevent flipping
-      this.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.pitch));
-    }
-
-    // Handle touch input (same logic as mouse)
-    if (canLook && this.inputManager.touch.isActive) {
-      this.yaw -= this.inputManager.touch.movementX * this.lookSpeed;
-
-      // Flip y-axis in walking mode for more natural FPS controls
-      if (this.isWalkingMode) {
-        this.pitch += this.inputManager.touch.movementY * this.lookSpeed;
-      } else {
-        this.pitch -= this.inputManager.touch.movementY * this.lookSpeed;
-      }
-
-      // Limit pitch to prevent flipping
-      this.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.pitch));
+    // Look input is ignored while the camera is locked onto a target
+    if (this.lookTarget === null) {
+      if (mouse.isDown) this.applyLook(mouse.movementX, mouse.movementY);
+      if (touch.isActive) this.applyLook(touch.movementX, touch.movementY);
     }
 
     // Reset movement deltas after processing
@@ -107,8 +86,51 @@ export class PlayerController {
     this.inputManager.touch.movementY = 0;
   }
 
+  private applyLook(movementX: number, movementY: number): void {
+    if (this.isWalkingMode) {
+      this.yaw -= movementX * this.lookSpeed;
+      // Flip y-axis in walking mode for more natural FPS controls
+      this.pitch += movementY * this.lookSpeed;
+    } else {
+      // Undo the roll so a drag turns the view the way it moves on screen
+      const cos = Math.cos(this.roll);
+      const sin = Math.sin(this.roll);
+      this.yaw -= (movementX * cos - movementY * sin) * this.lookSpeed;
+      this.pitch -= (movementX * sin + movementY * cos) * this.lookSpeed;
+    }
+
+    // Limit pitch to prevent flipping
+    this.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.pitch));
+  }
+
+  private updateRoll(deltaTime: number): void {
+    const { rollLeft, rollRight } = this.inputManager.movement;
+
+    if (rollLeft || rollRight) {
+      this.isLevelingRoll = false;
+      const direction = Number(rollRight) - Number(rollLeft);
+      this.roll += direction * this.rollSpeed * deltaTime;
+    } else if (this.isLevelingRoll) {
+      this.roll = approachAngle(this.roll, 0, deltaTime);
+      if (Math.abs(shortestAngleDelta(this.roll, 0)) < 0.0001) {
+        this.resetRoll();
+      }
+    }
+  }
+
+  /** Smoothly roll back until the horizon is level (flight mode). */
+  public levelRoll(): void {
+    this.isLevelingRoll = true;
+  }
+
+  private resetRoll(): void {
+    this.roll = 0;
+    this.isLevelingRoll = false;
+  }
+
   private updateMovement(deltaTime: number): void {
     this.trackLookTargetInFlight(deltaTime);
+    this.updateRoll(deltaTime);
 
     const direction = new THREE.Vector3();
     direction.x = Math.sin(this.yaw) * Math.cos(this.pitch);
@@ -117,11 +139,12 @@ export class PlayerController {
     direction.normalize();
 
     this.camera.lookAt(this.camera.position.clone().add(direction));
+    this.camera.rotateZ(-this.roll);
 
-    // Flight-style movement
+    // Flight-style movement, along the camera's own (rolled) axes
     const forward = direction.clone();
-    const right = new THREE.Vector3();
-    right.crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion);
 
     const movement = this.inputManager.movement;
     const currentSpeed = movement.sprint
@@ -140,12 +163,19 @@ export class PlayerController {
     if (movement.right) {
       this.camera.position.add(right.clone().multiplyScalar(currentSpeed));
     }
+    if (movement.up) {
+      this.camera.position.add(up.clone().multiplyScalar(currentSpeed));
+    }
+    if (movement.down) {
+      this.camera.position.sub(up.clone().multiplyScalar(currentSpeed));
+    }
   }
 
   public pointAt(target: THREE.Vector3): void {
     const direction = target.clone().sub(this.camera.position).normalize();
     this.yaw = Math.atan2(direction.x, direction.z);
     this.pitch = Math.asin(direction.y);
+    this.resetRoll();
   }
 
   /** Lock the camera onto an object, or pass null to return to free look. */
@@ -225,6 +255,7 @@ export class PlayerController {
 
   public enterWalkingMode(bodyMesh: THREE.Mesh, bodyData: CelestialBody): void {
     this.isWalkingMode = true;
+    this.resetRoll();
     this.currentBodyMesh = bodyMesh;
     this.currentBodyData = bodyData;
 

@@ -115,6 +115,8 @@ export class UIManager {
       this.systemDropdown.addEventListener("change", (e) => {
         const target = e.target as HTMLSelectElement;
         this.systemChangeCallbacks.forEach((cb) => cb(target.value));
+        // Give the keyboard back to the flight controls
+        target.blur();
       });
     }
   }
@@ -214,6 +216,7 @@ export class UIManager {
       } else {
         text = "Use WASD to move, Hold Shift to sprint, Mouse drag to look<br>";
         text += "R: Cycle planets | F: Lock camera | P: Pause | Tab: Walk Mode<br>";
+        text += "Flying: Space/C: Up/Down | Q/E: Roll | X: Level out<br>";
         text += `Selected: ${selectedBody.name} (${selectedIndex + 1}/${totalBodies})`;
       }
       if (tracked) {
