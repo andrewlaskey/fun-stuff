@@ -21,6 +21,7 @@ export default defineConfig({
         solarSystem: page('src/experiments/solar-system/index.html'),
         inBillions: page('src/experiments/in-billions/index.html'),
         planetGen: page('src/experiments/planet-gen/index.html'),
+        sketchTimer: page('src/experiments/sketch-timer/index.html'),
       },
     },
   },
